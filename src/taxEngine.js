@@ -5,7 +5,9 @@
 
 import {
   STANDARD_DEDUCTION_NEW, STANDARD_DEDUCTION_OLD,
-  PROF_TAX_CAP, EMPLOYER_NPS_PCT_OF_BASIC,
+  PROF_TAX_CAP,
+  EMPLOYER_NPS_PCT_NEW, EMPLOYER_NPS_PCT_OLD_GOVT, EMPLOYER_NPS_PCT_OLD_PRIVATE,
+  SURCHARGE_NEW, SURCHARGE_OLD,
   CAP_80C, CAP_80CCD1B,
   CAP_80D_SELF_BELOW60, CAP_80D_SELF_ABOVE60,
   CAP_80D_PARENTS_BELOW60, CAP_80D_PARENTS_ABOVE60,
@@ -17,7 +19,7 @@ import {
   HRA_METRO_PCT, HRA_NONMETRO_PCT,
   NEW_REGIME_SLABS,
   OLD_REGIME_SLABS_BELOW60, OLD_REGIME_SLABS_SENIOR, OLD_REGIME_SLABS_SUPER_SENIOR,
-} from './constants'
+} from './constants.js'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -54,14 +56,36 @@ export function applySlabs(income, slabs) {
   return Math.round(tax)
 }
 
+/**
+ * Surcharge with marginal relief.
+ * Relief: crossing a limit can never cost more than the income earned above it.
+ * Returns { rate, surcharge (after relief), relief }.
+ */
+export function calculateSurcharge(taxableIncome, tax, slabs, bands) {
+  let band = -1
+  bands.forEach((b, i) => { if (taxableIncome > b.above) band = i })
+  if (band < 0) return { rate: 0, surcharge: 0, relief: 0 }
+
+  const { above, rate } = bands[band]
+  const full = Math.round(tax * rate)
+  const rateAtLimit = band > 0 ? bands[band - 1].rate : 0
+  const maxTax = applySlabs(above, slabs) * (1 + rateAtLimit) + (taxableIncome - above)
+  const relief = Math.max(0, Math.round(tax + full - maxTax))
+  return { rate, surcharge: full - relief, relief }
+}
+
 // ─── Step 1: Gross Total Income ───────────────────────────────────────────────
 
 export function calculateGrossIncome(data) {
-  const takeHome  = n(data.takeHomeSalaryMonthly) * 12
-  const bonus     = n(data.bonus)
-  const fdInterest = n(data.fdInterest)
-  const savingsInterest = n(data.savingsInterest)
-  return takeHome + bonus + fdInterest + savingsInterest
+  const salary = n(data.grossSalaryMonthly) * 12
+  const bonus  = n(data.bonus)
+  // Employer NPS is part of salary income. It is added here in full, then
+  // deducted up to the limit under Section 80CCD(2).
+  const employerNPS = data.hasEmployerNPS ? n(data.employerNPS) : 0
+  const interest = data.hasOtherIncome === false
+    ? 0
+    : n(data.fdInterest) + n(data.savingsInterest)
+  return salary + bonus + employerNPS + interest
 }
 
 // ─── HRA Exemption ────────────────────────────────────────────────────────────
@@ -69,6 +93,7 @@ export function calculateGrossIncome(data) {
 export function calculateHRAExemption(data) {
   // Only applicable if user pays rent AND has HRA in salary
   if (!data.paysRent || !data.hasHRA || n(data.hraMonthly) === 0) return 0
+  if (data.hasHRAInSalary === false) return 0
 
   const annualHRAReceived = n(data.hraMonthly) * 12
   const annualBasic       = n(data.basicSalaryMonthly) * 12
@@ -91,7 +116,7 @@ export function calculateNewRegimeTax(data) {
   // Professional tax Section 16(iii) is NOT allowed in the new regime.
   // Only standard deduction Section 16(ia) and employer NPS 80CCD(2) apply.
   const employerNPS        = data.hasEmployerNPS
-    ? Math.min(n(data.employerNPS), EMPLOYER_NPS_PCT_OF_BASIC * annualBasic)
+    ? Math.min(n(data.employerNPS), EMPLOYER_NPS_PCT_NEW * annualBasic)
     : 0
 
   const taxableIncome = Math.max(
@@ -118,8 +143,10 @@ export function calculateNewRegimeTax(data) {
     }
   }
 
-  const cess     = Math.round(taxAfterRebate * CESS_RATE)
-  const totalTax = taxAfterRebate + cess
+  const sc = calculateSurcharge(taxableIncome, taxAfterRebate, NEW_REGIME_SLABS, SURCHARGE_NEW)
+
+  const cess     = Math.round((taxAfterRebate + sc.surcharge) * CESS_RATE)
+  const totalTax = taxAfterRebate + sc.surcharge + cess
 
   return {
     grossIncome,
@@ -130,6 +157,9 @@ export function calculateNewRegimeTax(data) {
     slabTax,
     rebate,
     marginalRelief,
+    surcharge: sc.surcharge,
+    surchargeRate: sc.rate,
+    surchargeRelief: sc.relief,
     cess,
     totalTax,
   }
@@ -144,7 +174,9 @@ export function calculateOldRegimeTax(data) {
   const isSuperSenior   = data.ageGroup === 'superSenior'
 
   // Deductions
-  const professionalTax = Math.min(n(data.professionalTax), PROF_TAX_CAP)
+  const professionalTax = data.hasProfTax
+    ? Math.min(n(data.professionalTax), PROF_TAX_CAP)
+    : 0
   const hraExemption    = calculateHRAExemption(data)
 
   // 80C
@@ -185,8 +217,11 @@ export function calculateOldRegimeTax(data) {
     : 0
 
   // Employer NPS 80CCD(2)
+  const npsPct = data.employerType === 'government'
+    ? EMPLOYER_NPS_PCT_OLD_GOVT
+    : EMPLOYER_NPS_PCT_OLD_PRIVATE
   const employerNPS = data.hasEmployerNPS
-    ? Math.min(n(data.employerNPS), EMPLOYER_NPS_PCT_OF_BASIC * annualBasic)
+    ? Math.min(n(data.employerNPS), npsPct * annualBasic)
     : 0
 
   const totalDeductions =
@@ -217,8 +252,10 @@ export function calculateOldRegimeTax(data) {
   }
 
   const taxAfterRebate = Math.max(0, slabTax - rebate)
-  const cess    = Math.round(taxAfterRebate * CESS_RATE)
-  const totalTax = taxAfterRebate + cess
+  const sc = calculateSurcharge(taxableIncome, taxAfterRebate, slabs, SURCHARGE_OLD)
+
+  const cess    = Math.round((taxAfterRebate + sc.surcharge) * CESS_RATE)
+  const totalTax = taxAfterRebate + sc.surcharge + cess
 
   return {
     grossIncome,
@@ -236,6 +273,9 @@ export function calculateOldRegimeTax(data) {
     employerNPSDeduction: employerNPS,
     slabTax,
     rebate,
+    surcharge: sc.surcharge,
+    surchargeRate: sc.rate,
+    surchargeRelief: sc.relief,
     cess,
     totalTax,
   }

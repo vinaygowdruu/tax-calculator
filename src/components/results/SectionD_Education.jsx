@@ -3,7 +3,7 @@ import { fmt, toNum } from '../../utils'
 
 export default function SectionD_Education({ results, data }) {
   const [open, setOpen] = useState(false)
-  const { oldRegime } = results
+  const { newRegime, oldRegime } = results
 
   // Build rows only for items the user actually has
   const rows = []
@@ -98,7 +98,7 @@ export default function SectionD_Education({ results, data }) {
     rows.push({
       what: "Employer's NPS contribution",
       taxName: 'Section 80CCD(2)',
-      treatment: `Available in both regimes. Capped at 14% of basic salary. Your deduction: ${fmt(oldRegime.employerNPSDeduction)}.`,
+      treatment: `Available in both regimes. New regime limit: 14% of basic salary. Old regime: 10% for private employees, 14% for government. Your deduction: ${fmt(newRegime.employerNPSDeduction)} (new), ${fmt(oldRegime.employerNPSDeduction)} (old).`,
     })
   }
 

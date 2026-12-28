@@ -53,7 +53,7 @@ export default function S14_Results({ results, data, reset, skipTo }) {
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5">
               <p className="text-xs text-amber-800 leading-relaxed">
                 <span className="font-semibold">Important disclaimer:</span> This is an estimate based on the information you provided — not exact tax advice.
-                Your actual tax may differ due to factors this calculator does not cover, such as surcharge (for incomes above ₹50 lakh),
+                Your actual tax may differ due to factors this calculator does not cover, such as
                 capital gains, rental income, or other sources of income.
               </p>
               <p className="text-xs text-amber-800 leading-relaxed">

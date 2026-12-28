@@ -183,7 +183,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
 
           {/* Step 1: Income */}
           <SectionHeader step="1" label="Your total income" />
-          <Row label="Gross income (salary + bonus + other)" newVal={fmt(n.grossIncome)} oldVal={fmt(o.grossIncome)} />
+          <Row label="Gross income (salary + bonus + employer NPS + other)" newVal={fmt(n.grossIncome)} oldVal={fmt(o.grossIncome)} />
 
           {/* Step 2: Deductions */}
           <SectionHeader step="2" label="Subtract deductions" />
@@ -317,6 +317,13 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
             </div>
           )}
 
+          {(n.surcharge > 0 || o.surcharge > 0) && (
+            <Row
+              label="Surcharge (income above ₹50L, after marginal relief)"
+              newVal={fmt(n.surcharge)}
+              oldVal={fmt(o.surcharge)}
+            />
+          )}
           <Row
             label="4% Health & Education Cess"
             newVal={n.cess > 0 ? fmt(n.cess) : '₹0'}
@@ -326,7 +333,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
           {(newTaxAfterRebate === 0 || oldTaxAfterRebate === 0) && (
             <div className="pl-7 pb-1">
               <p className="text-xs text-gray-400 italic">
-                Cess is 4% of tax after rebate — when tax is zero, cess is also zero.
+                Cess is 4% of tax after rebate and surcharge — when tax is zero, cess is also zero.
               </p>
             </div>
           )}

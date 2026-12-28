@@ -153,6 +153,14 @@ export default function S08_RentDetails({ data, update, goNext, goBack, reset, s
             </div>
             {errors.hasHRAInSalary && <p role="alert" className="text-xs text-red-600">{errors.hasHRAInSalary}</p>}
 
+            {data.hasHRAInSalary === true && !data.hasHRA && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+                <p className="text-xs text-amber-800">
+                  You haven't entered an HRA amount yet. Go back to Salary Components, tick HRA and enter it, or the exemption will be ₹0.
+                </p>
+              </div>
+            )}
+
             {data.hasHRAInSalary === false && (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
                 <p className="text-xs text-amber-800">

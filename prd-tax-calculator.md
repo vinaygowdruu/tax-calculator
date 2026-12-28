@@ -20,7 +20,7 @@
 - No backend. All logic runs client-side.
 - No login, no data storage, no cookies.
 - No routing library — single page, JS-controlled step visibility.
-- Does NOT handle: surcharge, capital gains, rental income, freelance income.
+- Does NOT handle: capital gains, rental income, freelance income.
 
 ---
 
@@ -352,7 +352,7 @@ export const INITIAL_STATE = {
   fy: '2025-26',
   ageGroup: null,              // 'below60' | 'senior' | 'superSenior'
   basicSalaryMonthly: '',
-  takeHomeSalaryMonthly: '',
+  grossSalaryMonthly: '',
   hasBonus: null,              // boolean | null
   bonus: '',                   // annual figure (FrequencyInput handles conversion)
   hasHRA: false,
@@ -360,7 +360,8 @@ export const INITIAL_STATE = {
   hasProfTax: false,
   professionalTax: '',         // annual, capped at 2500 in engine
   hasEmployerNPS: false,
-  employerNPS: '',             // annual, capped at 14% of basic in engine
+  employerNPS: '',             // annual; deduction capped in engine
+  employerType: null,          // 'private' | 'government'
   hasOtherIncome: null,        // boolean | null
   fdInterest: '',
   savingsInterest: '',
@@ -556,11 +557,11 @@ export default function App() {
 const [userPickedRegime, setUserPickedRegime] = useState(null)  // null = auto
 
 // Compute income components
-const takeHomeSalary = (Number(data.takeHomeSalaryMonthly) || 0) * 12
+const grossSalary = (Number(data.grossSalaryMonthly) || 0) * 12
 const bonus = (data.hasBonus && Number(data.bonus) > 0) ? (Number(data.bonus) || 0) : 0
 const fdInterest = (data.hasOtherIncome && Number(data.fdInterest) > 0) ? (Number(data.fdInterest) || 0) : 0
 const savingsInterest = (data.hasOtherIncome && Number(data.savingsInterest) > 0) ? (Number(data.savingsInterest) || 0) : 0
-const hasIncome = takeHomeSalary > 0
+const hasIncome = grossSalary > 0
 
 // Try compute — graceful fallback
 let newRegimeData = { ...EMPTY_REGIME }
@@ -653,7 +654,7 @@ const EMPTY_REGIME = {
    **Section A — Your Income:**
    - `SectionLabel letter="A" text="Your Income"`
    - `LineRow` items in `space-y-0.5`:
-     - "Annual salary (take-home)" → `fmt(takeHomeSalary)`
+     - "Annual gross salary" → `fmt(grossSalary)`
      - "Bonus / incentive" → `fmt(bonus)` (if > 0)
      - "FD interest" → `fmt(fdInterest)` (if > 0)
      - "Savings account interest" → `fmt(savingsInterest)` (if > 0)
@@ -812,16 +813,16 @@ Every step (S02-S12) follows these patterns:
 **Heading:** "What does your salary look like?"
 
 **Side-by-side layout:** `grid grid-cols-1 sm:grid-cols-2 gap-4`
-- Left: Take-home monthly (`NumberInput`)
+- Left: Gross salary monthly (`NumberInput`)
 - Right: Basic Pay monthly (`NumberInput` + `ConfusedLink`)
 
-**Take-home hint:** "The amount credited to your bank account each month — not your CTC or gross salary."
+**Gross hint:** "'Gross Earnings' or 'Total Earnings' on your slip, before PF and TDS are cut. Not your bank credit, and not your CTC."
 
 **Live annual preview:** `reveal px-4 py-2.5 bg-indigo-50 border border-indigo-100 rounded-xl flex items-center justify-between`
 
 **Inline warnings (amber boxes, shown conditionally):**
-- **Basic > take-home warning:** Shown when `basicSalaryMonthly > takeHomeSalaryMonthly`. Warns user that basic pay should always be lower than take-home and asks them to re-check their salary slip.
-- **Surcharge warning:** Shown when `annualTakeHome > ₹50,00,000`. Warns that incomes above ₹50 lakh may attract surcharge, which this calculator does not cover, and suggests consulting a tax professional.
+- **Basic > gross warning:** Shown when `basicSalaryMonthly > grossSalaryMonthly`. Warns user that basic pay cannot be more than gross salary and asks them to re-check their salary slip.
+- **Surcharge note:** Shown when annual gross salary > ₹50,00,000. Says that surcharge, with marginal relief, is included in the result.
 
 **Bonus section:**
 - "Do you get any extra money apart from your fixed monthly salary?" — Yes/No toggle buttons
@@ -831,7 +832,7 @@ Every step (S02-S12) follows these patterns:
 - If No: gray confirmation — "Got it — we'll use only your fixed monthly salary"
 - Combined annual preview (salary + bonus) shown in green box when both present
 
-**Validation:** takeHome required, basic required, hasBonus must not be null, bonus required if yes
+**Validation:** gross required, basic required, hasBonus must not be null, bonus required if yes
 **CommonQuestions:** 5 items
 
 ---
@@ -851,7 +852,7 @@ Every step (S02-S12) follows these patterns:
 **Sub-inputs when checked (inside `px-4 pb-4 bg-indigo-50 border-t border-indigo-100`):**
 - `hasHRA`: `NumberInput` — label "How much HRA do you receive per month?", placeholder "e.g. 15,000", hint "Find it on your salary slip under Earnings."
 - `hasProfTax`: `FrequencyInput` — label "How much Professional Tax is deducted?", placeholder "200", note "Usually ₹200/month = ₹2,400/year. Maximum is ₹2,500 per year."
-- `hasEmployerNPS`: `FrequencyInput` — label "How much does your employer contribute to NPS?", placeholder "0", hint "Check your CTC breakdown or salary slip. This is your employer's contribution, not yours."
+- `hasEmployerNPS`: `FrequencyInput` — label "How much does your employer contribute to NPS?", placeholder "0", hint "Check your CTC breakdown or salary slip. This is your employer's contribution, not yours." Followed by a required employer type choice (private/PSU or government), which sets the old-regime limit.
 
 **Toggle behavior:** `toggleComponent(key)` → `update({ [key]: !data[key] })`, clears error for that key
 **Bottom text:** `text-xs text-gray-400 text-center` — "If none of these appear on your slip, leave them all unticked and continue."
@@ -1130,7 +1131,7 @@ useEffect(() => {
 
 **Disclaimer (strengthened):** `bg-amber-50 border-amber-200 rounded-xl space-y-1.5`
 - "Important disclaimer: This is an estimate based on the information you provided — not exact tax advice."
-- Lists exclusions: surcharge (above ₹50 lakh), capital gains, rental income, other income sources
+- Lists exclusions: capital gains, rental income, other income sources
 - Directs users to verify with a CA or incometax.gov.in
 
 **Edit / Start Over buttons:**
@@ -1305,7 +1306,7 @@ const oldSlabRows = computeSlabRows(o.taxableIncome, getOldSlabs(data?.ageGroup)
 | `hasProfTax && professionalTax > 0` | "Professional tax" | "Section 16(iii)" | "Old regime only. Deductible up to ₹2,500..." |
 | `has80CItems.length > 0` | "EPF, LIC, PPF, ELSS, and other 80C investments" | "Section 80C" | Shows entered total vs capped deduction |
 | `hasPersonalNPS && personalNPS > 0` | "Your personal NPS investment" | "Section 80CCD(1B)" | Shows deduction amount, "over and above 80C limit" |
-| `hasEmployerNPS && employerNPS > 0` | "Employer's NPS contribution" | "Section 80CCD(2)" | "Available in both regimes. Capped at 14% of basic salary." |
+| `hasEmployerNPS && employerNPS > 0` | "Employer's NPS contribution" | "Section 80CCD(2)" | "Available in both regimes", with the limit and deduction for each regime |
 | `hasSelfInsurance && selfInsurancePremium > 0` | "Health insurance premium" | "Section 80D" | Shows self + parent breakdown |
 | `hasHomeLoan && loanOwnership !== 'other' && homeLoanInterest > 0` | "Home loan interest" | "Section 24(b)" | "Capped at ₹2,00,000 for self-occupied property." |
 | Always | "Government tax rebate" | "Section 87A" | New: ₹60K if ≤₹12L. Old: ₹12.5K if ≤₹5L (not super senior). |
@@ -1352,9 +1353,9 @@ export function applySlabs(income, slabs) {
 
 ### `calculateGrossIncome(data)` → number
 ```js
-= (takeHomeSalaryMonthly × 12) + bonus + fdInterest + savingsInterest
+= (grossSalaryMonthly × 12) + bonus + employerNPS + fdInterest + savingsInterest
 ```
-**Note:** HRA monthly is NOT added to gross — it's part of take-home already.
+**Note:** HRA monthly is NOT added to gross — it's part of gross salary already.
 
 ### `calculateHRAExemption(data)` → number
 Only if `paysRent && hasHRA && hraMonthly > 0`:
@@ -1375,19 +1376,21 @@ taxableIncome = max(0, grossIncome - 75000 - employerNPS)
 slabTax = applySlabs(taxableIncome, NEW_REGIME_SLABS)
 rebate = (taxableIncome ≤ 1200000) ? min(slabTax, 60000) : 0
 marginalRelief = (taxableIncome > 1200000 && rebate === 0 && taxAfterRebate > excess) ? taxAfterRebate - excess : 0
-cess = round(taxAfterRebate × 0.04)
-totalTax = taxAfterRebate + cess
+surcharge = calculateSurcharge(...)   // after marginal relief
+cess = round((taxAfterRebate + surcharge) × 0.04)
+totalTax = taxAfterRebate + surcharge + cess
 ```
 - Professional tax: ALWAYS 0 in new regime
 
 ### `calculateOldRegimeTax(data)` → object
 ```
 Deductions: standardDeduction(50K) + professionalTax(cap 2.5K) + HRA + 80C(cap 1.5L)
-  + 80D + homeLoanInterest(cap 2L) + 80TTA/TTB + personalNPS(cap 50K) + employerNPS
+  + 80D + homeLoanInterest(cap 2L) + 80TTA/TTB + personalNPS(cap 50K) + employerNPS(cap 10% private, 14% government)
 taxableIncome = max(0, grossIncome - totalDeductions)
 slabTax = applySlabs(taxableIncome, age-based slabs)
 rebate = (!superSenior && taxableIncome ≤ 500000) ? min(slabTax, 12500) : 0
-cess = round(taxAfterRebate × 0.04)
+surcharge = calculateSurcharge(...)   // after marginal relief
+cess = round((taxAfterRebate + surcharge) × 0.04)
 ```
 
 ### `compareRegimes(newResult, oldResult)` → `{ recommended, savings }`
@@ -1411,7 +1414,8 @@ Returns: `{ newRegime, oldRegime, recommended, savings, tds, tdsDeducted, employ
 STANDARD_DEDUCTION_NEW = 75_000
 STANDARD_DEDUCTION_OLD = 50_000
 PROF_TAX_CAP = 2_500
-EMPLOYER_NPS_PCT_OF_BASIC = 0.14
+EMPLOYER_NPS_PCT_NEW = 0.14, EMPLOYER_NPS_PCT_OLD_GOVT = 0.14, EMPLOYER_NPS_PCT_OLD_PRIVATE = 0.10
+SURCHARGE_NEW = 10% / 15% / 25% above 50L / 1Cr / 2Cr; SURCHARGE_OLD adds 37% above 5Cr
 CAP_80C = 1_50_000
 CAP_80CCD1B = 50_000
 CAP_80D_SELF_BELOW60 = 25_000
@@ -1508,6 +1512,8 @@ calc80CTotal(data) → number        // sums all selected 80C items from has80CI
 
 ## 16. Verification Test Cases
 
+Automated in `test/taxEngine.test.js`. Run `npm test`.
+
 | Scenario | Expected |
 |---|---|
 | Gross ₹10L, no deductions | New regime wins |
@@ -1539,7 +1545,6 @@ These items were reviewed and deliberately excluded. They are NOT bugs — they 
 ### Tax Computation Scope
 | Item | Reason for exclusion |
 |---|---|
-| **Surcharge** (10%–37% above ₹50L) | Adds significant complexity; ₹50L+ earners should consult a CA. A warning is shown on S04 when income exceeds ₹50L. |
 | **Capital gains** (STCG/LTCG) | Completely different tax treatment with separate schedules; not a salaried-income concern for most users. |
 | **Rental income** | Requires detailed property valuation, municipal taxes, home loan split — out of scope for a quick calculator. |
 | **Freelance / business income** | Requires ITR-3/4 forms, presumptive taxation, advance tax — different product entirely. |
@@ -1554,21 +1559,20 @@ These items were reviewed and deliberately excluded. They are NOT bugs — they 
 ### UX / Architecture Scope
 | Item | Reason for exclusion |
 |---|---|
-| **CTC-based salary input** | CTC varies by company structure. Take-home is universally understood and directly measurable from bank statements. The UI makes this clear with hints. |
+| **CTC-based salary input** | CTC includes employer PF and gratuity. The app asks for gross salary, which is on every salary slip. |
 | **Multi-year comparison** | Would require maintaining slab data for multiple FYs; current scope is FY 2025-26 only. |
 | **PDF/print export** | Nice-to-have; not critical for the core use case. |
 | **URL-based routing** | Single-page wizard; no need for back-button history or shareable URLs. |
 | **TypeScript** | Adds build complexity for a project this size; plain JSX is sufficient. |
 | **Server-side rendering** | No backend needed; purely client-side. |
 | **State persistence** (localStorage) | Intentionally ephemeral — privacy-first design, no data stored anywhere. |
-| **Automated test suite** | Verification is done via manual test cases (Section 16). |
 | **Input sanitization beyond digits** | NumberInput already strips all non-digit characters. No further sanitization needed since there is no backend. |
 
 ### Tax Law Assumptions
 | Item | Assumption |
 |---|---|
-| **Take-home ≈ gross salary** | By design. The app uses take-home as a proxy. Most salaried users know their bank credit, not their gross/CTC. This is an intentional simplification documented in S04 hints. |
-| **HRA not added to gross** | HRA is part of take-home salary — it's an allowance already included in what reaches the bank account. |
-| **Employer NPS cap = 14% of basic** | Correct for FY 2025-26 (increased from 10% in Budget 2024). |
+| **Gross salary input** | Tax is computed on gross salary, before PF, professional tax and TDS. |
+| **HRA not added to gross** | HRA is already part of the gross salary the user enters. |
+| **Employer NPS** | Added to income in full, then deducted up to the limit: 14% of basic in the new regime; in the old regime 10% for private/PSU and 14% for government employees. |
 | **TDS calculated against recommended regime only** | By design. The app recommends a regime and shows TDS position against that recommendation. Showing TDS against both would confuse non-expert users. |
 | **No Form 16 / 26AS integration** | No backend; user manually enters TDS amounts. |

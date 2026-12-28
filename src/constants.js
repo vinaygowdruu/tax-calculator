@@ -8,8 +8,11 @@ export const STANDARD_DEDUCTION_OLD = 50_000
 // Professional Tax cap (Section 16(iii)) — both regimes
 export const PROF_TAX_CAP = 2_500
 
-// Employer NPS deduction cap (Section 80CCD(2)) — both regimes
-export const EMPLOYER_NPS_PCT_OF_BASIC = 0.14   // 14% of basic salary
+// Employer NPS deduction cap (Section 80CCD(2)), as a share of basic salary.
+// The old regime allows 14% only for government employees; private employees get 10%.
+export const EMPLOYER_NPS_PCT_NEW         = 0.14
+export const EMPLOYER_NPS_PCT_OLD_GOVT    = 0.14
+export const EMPLOYER_NPS_PCT_OLD_PRIVATE = 0.10
 
 // 80C combined cap — old regime only
 export const CAP_80C = 1_50_000
@@ -40,8 +43,19 @@ export const MARGINAL_RELIEF_THRESHOLD   = 12_00_000
 export const REBATE_87A_OLD_INCOME_LIMIT = 5_00_000
 export const REBATE_87A_OLD_MAX          = 12_500
 
-// Cess — both regimes, applied after rebate
+// Cess — both regimes, applied on tax after rebate plus surcharge
 export const CESS_RATE = 0.04
+
+// Surcharge on income tax, by taxable income. Each rate applies above its limit.
+export const SURCHARGE_NEW = [
+  { above: 50_00_000,   rate: 0.10 },
+  { above: 1_00_00_000, rate: 0.15 },
+  { above: 2_00_00_000, rate: 0.25 },
+]
+export const SURCHARGE_OLD = [
+  ...SURCHARGE_NEW,
+  { above: 5_00_00_000, rate: 0.37 },
+]
 
 // HRA percentages for exemption calculation
 export const HRA_METRO_PCT    = 0.50   // metro cities

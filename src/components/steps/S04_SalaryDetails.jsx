@@ -8,15 +8,19 @@ import ConfusedLink from '../ConfusedLink'
 const QUESTIONS = [
   {
     q: "What is 'Basic Pay' — I don't see it on my slip?",
-    a: "Basic Pay (or Basic Salary) is one line inside your salary slip. It's usually 40–50% of your total salary. Look for a table with 'Earnings' — Basic will be the first row. If you genuinely can't find it, enter 40% of your take-home as an estimate.",
+    a: "Basic Pay (or Basic Salary) is one line inside your salary slip. It's usually 40–50% of your total salary. Look for a table with 'Earnings' — Basic will be the first row. If you genuinely can't find it, enter 40% of your gross salary as an estimate.",
   },
   {
-    q: "My take-home changes every month. What do I enter?",
+    q: "My salary changes every month. What do I enter?",
     a: "Enter your average month. Add up the last 3–4 months and divide by the number of months. A rough figure is fine — this calculator gives an estimate.",
   },
   {
-    q: "Should I enter CTC or take-home?",
-    a: "Take-home — the amount that lands in your bank account after all deductions. CTC includes EPF, gratuity and other amounts that never reach you directly and should not be entered here.",
+    q: "Should I enter CTC, gross or take-home?",
+    a: "Gross — the 'Gross Earnings' or 'Total Earnings' line on your salary slip. Tax is charged on this amount. Take-home is too low because PF and TDS are already cut from it. CTC is too high because it includes your employer's PF and gratuity.",
+  },
+  {
+    q: "I only know my take-home. How do I find my gross?",
+    a: "Add back everything that was cut: take-home + TDS + your PF share + professional tax + any other deduction on your slip. For example, ₹1,00,000 in the bank + ₹10,000 TDS + ₹6,000 PF + ₹200 professional tax = ₹1,16,200 gross.",
   },
   {
     q: "I get monthly incentives. How do I enter them?",
@@ -24,7 +28,7 @@ const QUESTIONS = [
   },
   {
     q: "I have income from two jobs. What do I enter?",
-    a: "Add both: combine the basic pay from both employers and enter the total. Do the same for take-home.",
+    a: "Add both: combine the basic pay from both employers and enter the total. Do the same for gross salary.",
   },
 ]
 
@@ -34,8 +38,8 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
 
   function validate() {
     const e = {}
-    if (!data.takeHomeSalaryMonthly || Number(data.takeHomeSalaryMonthly) <= 0) {
-      e.takeHome = 'Please enter your monthly take-home salary.'
+    if (!data.grossSalaryMonthly || Number(data.grossSalaryMonthly) <= 0) {
+      e.gross = 'Please enter your monthly gross salary.'
     }
     if (!data.basicSalaryMonthly || Number(data.basicSalaryMonthly) <= 0) {
       e.basic = 'Please enter your basic pay.'
@@ -59,9 +63,9 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
     setErrors(prev => { const next = { ...prev }; delete next[key]; return next })
   }
 
-  const annualTakeHome = data.takeHomeSalaryMonthly ? Number(data.takeHomeSalaryMonthly) * 12 : 0
-  const basicExceedsTakeHome = Number(data.basicSalaryMonthly) > 0 && Number(data.takeHomeSalaryMonthly) > 0 && Number(data.basicSalaryMonthly) > Number(data.takeHomeSalaryMonthly)
-  const showSurchargeWarning = annualTakeHome > 5000000
+  const annualGross = data.grossSalaryMonthly ? Number(data.grossSalaryMonthly) * 12 : 0
+  const basicExceedsGross = Number(data.basicSalaryMonthly) > 0 && Number(data.grossSalaryMonthly) > 0 && Number(data.basicSalaryMonthly) > Number(data.grossSalaryMonthly)
+  const showSurchargeWarning = annualGross > 5000000
 
   return (
     <StepWrapper goBack={goBack} reset={reset} showProgress={showProgress} progressStep={progressStep} TOTAL_PROGRESS={TOTAL_PROGRESS} step={step} data={data} stepName="Salary Details">
@@ -79,18 +83,18 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
 
         {/* Side-by-side salary inputs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Take-home first */}
+          {/* Gross first */}
           <div>
             <NumberInput
-              id="takehome"
-              label="💳 What lands in your bank every month?"
-              value={data.takeHomeSalaryMonthly}
-              onChange={v => { update({ takeHomeSalaryMonthly: v }); clearError('takeHome') }}
-              placeholder="e.g. 85,000"
-              hint="The amount credited to your bank account each month — not your CTC or gross salary."
+              id="gross"
+              label="💳 What is your gross salary every month?"
+              value={data.grossSalaryMonthly}
+              onChange={v => { update({ grossSalaryMonthly: v }); clearError('gross') }}
+              placeholder="e.g. 1,00,000"
+              hint="'Gross Earnings' or 'Total Earnings' on your slip, before PF and TDS are cut. Not your bank credit, and not your CTC."
               required
             />
-            {errors.takeHome && <p role="alert" className="mt-1 text-xs text-red-600">{errors.takeHome}</p>}
+            {errors.gross && <p role="alert" className="mt-1 text-xs text-red-600">{errors.gross}</p>}
           </div>
 
           {/* Basic salary */}
@@ -112,23 +116,23 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
         </div>
 
         {/* Live annual preview */}
-        {annualTakeHome > 0 && (
+        {annualGross > 0 && (
           <div className="reveal px-4 py-2.5 bg-brand-50 border border-brand-100 rounded-xl flex items-center justify-between">
-            <span className="text-xs text-brand-700">Your annual take-home</span>
+            <span className="text-xs text-brand-700">Your annual gross salary</span>
             <span className="text-sm font-bold text-brand-800">
-              ₹{annualTakeHome.toLocaleString('en-IN')}
+              ₹{annualGross.toLocaleString('en-IN')}
             </span>
           </div>
         )}
 
-        {/* Basic > take-home warning */}
-        {basicExceedsTakeHome && (
+        {/* Basic > gross warning */}
+        {basicExceedsGross && (
           <div className="reveal flex items-start gap-2 px-4 py-2.5 bg-amber-50 border border-amber-200 rounded-xl">
             <svg className="w-4 h-4 text-amber-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
             </svg>
             <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>Double-check:</strong> Your Basic Pay (₹{Number(data.basicSalaryMonthly).toLocaleString('en-IN')}) is higher than your take-home (₹{Number(data.takeHomeSalaryMonthly).toLocaleString('en-IN')}). Basic Pay is always a portion of your total salary, so it should be lower than what you receive in your bank. Please check your salary slip again.
+              <strong>Double-check:</strong> Your Basic Pay (₹{Number(data.basicSalaryMonthly).toLocaleString('en-IN')}) is higher than your gross salary (₹{Number(data.grossSalaryMonthly).toLocaleString('en-IN')}). Basic Pay is always a portion of your total salary, so it cannot be more than your gross salary. Please check your salary slip again.
             </p>
           </div>
         )}
@@ -140,7 +144,7 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <p className="text-xs text-amber-800 leading-relaxed">
-              <strong>Heads up:</strong> Your annual income is above ₹50 lakh. Incomes above this level may attract a surcharge (an extra charge on top of your tax). This calculator does not include surcharge, so your actual tax may be slightly higher. Consider consulting a tax professional for an exact figure.
+              <strong>Heads up:</strong> Your annual income is above ₹50 lakh. If your taxable income is above ₹50 lakh, a surcharge (an extra charge on top of your tax) applies. We include it in your result, with the marginal relief the law allows.
             </p>
           </div>
         )}
@@ -206,11 +210,11 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
               </div>
 
               {/* Estimated annual income preview */}
-              {annualTakeHome > 0 && Number(data.bonus) > 0 && (
+              {annualGross > 0 && Number(data.bonus) > 0 && (
                 <div className="reveal px-4 py-2.5 bg-green-50 border border-green-100 rounded-xl flex items-center justify-between">
                   <span className="text-xs text-green-700">Estimated annual income (salary + extra)</span>
                   <span className="text-sm font-bold text-green-800">
-                    ₹{(annualTakeHome + Number(data.bonus)).toLocaleString('en-IN')}
+                    ₹{(annualGross + Number(data.bonus)).toLocaleString('en-IN')}
                   </span>
                 </div>
               )}

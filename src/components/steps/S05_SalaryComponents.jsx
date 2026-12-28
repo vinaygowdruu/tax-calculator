@@ -16,7 +16,7 @@ const QUESTIONS = [
   },
   {
     q: "What is Employer NPS? I invest in NPS myself too.",
-    a: "Employer NPS is the amount your company puts into your NPS account as part of your CTC — you never see this money in your take-home. It's different from what you personally invest in NPS. We'll ask about your own NPS investment separately.",
+    a: "Employer NPS is the amount your company puts into your NPS account as part of your CTC — you never see this money in your bank account. It's different from what you personally invest in NPS. We'll ask about your own NPS investment separately.",
   },
   {
     q: "I have HRA on my slip but I don't pay rent. Do I tick it?",
@@ -71,6 +71,9 @@ export default function S05_SalaryComponents({ data, update, goNext, goBack, res
     }
     if (data.hasEmployerNPS && (!data.employerNPS || Number(data.employerNPS) <= 0)) {
       e.employerNPS = 'Please enter employer NPS contribution.'
+    }
+    if (data.hasEmployerNPS && !data.employerType) {
+      e.employerType = 'Please choose your type of employer.'
     }
     return e
   }
@@ -174,6 +177,30 @@ export default function S05_SalaryComponents({ data, update, goNext, goBack, res
                           required
                         />
                         {errors.employerNPS && <p role="alert" className="mt-1 text-xs text-red-600">{errors.employerNPS}</p>}
+                        <p className="mt-3 mb-2 text-sm font-medium text-gray-700">
+                          Who do you work for?
+                          <span className="text-red-500 ml-1" aria-hidden="true">*</span>
+                        </p>
+                        <div className="flex gap-3">
+                          {[{ val: 'private', label: 'Private company or PSU' }, { val: 'government', label: 'Central or state govt' }].map(({ val, label }) => (
+                            <button
+                              key={val}
+                              type="button"
+                              aria-pressed={data.employerType === val}
+                              onClick={() => { update({ employerType: val }); setErrors(p => ({ ...p, employerType: undefined })) }}
+                              className={`flex-1 py-2 px-2 rounded-xl border-2 text-sm font-semibold transition-all
+                                ${data.employerType === val
+                                  ? 'border-brand-600 bg-brand-50 text-brand-700'
+                                  : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'}`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                        <p className="mt-1 text-xs text-gray-500">
+                          Under the old regime the tax-free limit is 10% of basic pay for private and PSU employees, and 14% for government employees.
+                        </p>
+                        {errors.employerType && <p role="alert" className="mt-1 text-xs text-red-600">{errors.employerType}</p>}
                       </div>
                     )}
                   </div>

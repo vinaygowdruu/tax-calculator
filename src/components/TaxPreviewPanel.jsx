@@ -86,18 +86,20 @@ const EMPTY_REGIME = {
   professionalTaxDeduction: 0, hraExemption: 0, deduction80C: 0,
   deduction80D: 0, deductionPersonalNPS: 0, employerNPSDeduction: 0,
   deductionHomeLoanInterest: 0, deduction80TTA_TTB: 0,
-  slabTax: 0, rebate: 0, marginalRelief: 0, cess: 0, totalTax: 0,
+  slabTax: 0, rebate: 0, marginalRelief: 0, surcharge: 0, cess: 0, totalTax: 0,
 }
 
 export default function TaxPreviewPanel({ data }) {
   const [userPickedRegime, setUserPickedRegime] = useState(null)
 
-  const takeHomeSalary = (Number(data.takeHomeSalaryMonthly) || 0) * 12
+  const grossSalary = (Number(data.grossSalaryMonthly) || 0) * 12
   const bonus = (data.hasBonus && Number(data.bonus) > 0) ? (Number(data.bonus) || 0) : 0
   const fdInterest = (data.hasOtherIncome && Number(data.fdInterest) > 0) ? (Number(data.fdInterest) || 0) : 0
   const savingsInterest = (data.hasOtherIncome && Number(data.savingsInterest) > 0) ? (Number(data.savingsInterest) || 0) : 0
 
-  const hasIncome = takeHomeSalary > 0
+  const employerNPS = data.hasEmployerNPS ? (Number(data.employerNPS) || 0) : 0
+
+  const hasIncome = grossSalary > 0
 
   let newRegimeData = { ...EMPTY_REGIME }
   let oldRegimeData = { ...EMPTY_REGIME }
@@ -201,7 +203,8 @@ export default function TaxPreviewPanel({ data }) {
             <div>
               <SectionLabel letter="A" text="Your Income" />
               <div className="space-y-0.5">
-                <LineRow label="Annual salary (take-home)" amount={fmt(takeHomeSalary)} />
+                <LineRow label="Annual gross salary" amount={fmt(grossSalary)} />
+                {employerNPS > 0 && <LineRow label="Employer NPS contribution" amount={fmt(employerNPS)} />}
                 {bonus > 0 && <LineRow label="Bonus / incentive" amount={fmt(bonus)} />}
                 {fdInterest > 0 && <LineRow label="FD interest" amount={fmt(fdInterest)} />}
                 {savingsInterest > 0 && <LineRow label="Savings account interest" amount={fmt(savingsInterest)} />}
@@ -287,6 +290,9 @@ export default function TaxPreviewPanel({ data }) {
                 )}
                 {activeData.marginalRelief > 0 && (
                   <LineRow label="Marginal relief" amount={`− ${fmt(activeData.marginalRelief)}`} green />
+                )}
+                {activeData.surcharge > 0 && (
+                  <LineRow label="Surcharge (after marginal relief)" amount={`+ ${fmt(activeData.surcharge)}`} />
                 )}
                 <LineRow
                   label="Health & Education Cess (4%)"

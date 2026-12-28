@@ -23,7 +23,7 @@ export const INITIAL_STATE = {
   fy: '2025-26',
   ageGroup: null,            // 'below60' | 'senior' | 'superSenior'
   basicSalaryMonthly: '',
-  takeHomeSalaryMonthly: '',
+  grossSalaryMonthly: '',     // before PF, professional tax and TDS
   hasBonus: null,
   bonus: '',
   hasHRA: false,
@@ -32,6 +32,7 @@ export const INITIAL_STATE = {
   professionalTax: '',
   hasEmployerNPS: false,
   employerNPS: '',
+  employerType: null,        // 'private' | 'government' — decides the old-regime NPS limit
   hasOtherIncome: null,
   fdInterest: '',
   savingsInterest: '',
