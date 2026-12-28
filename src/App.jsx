@@ -23,6 +23,7 @@ const TOTAL_PROGRESS = PROGRESS_STEPS.length
 export const INITIAL_STATE = {
   fy: DEFAULT_YEAR,          // id of a file in src/rules/
   ageGroup: null,            // 'below60' | 'senior' | 'superSenior'
+  noSalary: false,
   basicSalaryMonthly: '',
   grossSalaryMonthly: '',     // before PF, professional tax and TDS
   hasBonus: null,
@@ -37,6 +38,18 @@ export const INITIAL_STATE = {
   hasOtherIncome: null,
   fdInterest: '',
   savingsInterest: '',
+  moreIncome: [],            // ids from MORE_INCOME in taxEngine.js that the user ticked
+  dividends: '',
+  rentReceived: '',
+  municipalTax: '',
+  rentLoanInterest: '',
+  equityShort: '',
+  equityLong: '',
+  otherShort: '',
+  otherLong: '',
+  cryptoGains: '',
+  freelanceReceipts: '',
+  freelanceDigital: null,    // true if cash was 5% or less of receipts
   paysRent: null,
   monthlyRent: '',
   cityType: null,            // 'metro' | 'newMetro' | 'nonMetro'
@@ -114,7 +127,7 @@ export default function App() {
       {step === 11 && <S11_HomeLoan {...sharedProps} />}
       {step === 12 && <S12_TDS {...sharedProps} />}
       {step === 13 && <S13_Calculating {...sharedProps} setResults={setResults} />}
-      {step === 14 && <S14_Results {...sharedProps} results={results} reset={reset} />}
+      {step === 14 && <S14_Results {...sharedProps} results={results} setResults={setResults} />}
     </div>
   )
 }

@@ -128,7 +128,7 @@ export default function SectionD_Education({ results, data }) {
   rows.push({
     what: 'Government tax rebate',
     taxName: sec('rebateNew'),
-    treatment: 'New regime: up to ₹60,000 if taxable income is ₹12,00,000 or below. Old regime: up to ₹12,500 if taxable income is ₹5,00,000 or below (not for super senior citizens).',
+    treatment: 'New regime: up to ₹60,000 if taxable income is ₹12,00,000 or below. Old regime: up to ₹12,500 if taxable income is ₹5,00,000 or below.',
   })
 
   // Cess

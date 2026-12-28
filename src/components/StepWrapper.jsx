@@ -106,7 +106,7 @@ export default function StepWrapper({
       {/* Footer */}
       <footer className="max-w-7xl mx-auto w-full px-4 sm:px-8 pb-4">
         <p className="text-xs text-center text-gray-300">
-          Salaried individuals · {getYear(data.fy).label} · No data saved
+          Salaried people and freelancers · {getYear(data.fy).label} · No data saved
         </p>
       </footer>
     </div>

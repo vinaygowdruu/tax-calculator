@@ -33,12 +33,13 @@ const QUESTIONS = [
   },
 ]
 
-export default function S04_SalaryDetails({ data, update, goNext, goBack, reset, showProgress, progressStep, TOTAL_PROGRESS, step }) {
+export default function S04_SalaryDetails({ data, update, skipTo, goNext, goBack, reset, showProgress, progressStep, TOTAL_PROGRESS, step }) {
   const [errors, setErrors] = useState({})
   const faqRef = useRef(null)
 
   function validate() {
     const e = {}
+    if (data.noSalary) return e
     if (!data.grossSalaryMonthly || Number(data.grossSalaryMonthly) <= 0) {
       e.gross = 'Please enter your monthly gross salary.'
     }
@@ -57,7 +58,9 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
   function handleNext() {
     const e = validate()
     if (Object.keys(e).length > 0) { setErrors(e); return }
-    goNext()
+    // Salary components only matter if there is a salary.
+    if (data.noSalary) skipTo(6)
+    else goNext()
   }
 
   function clearError(key) {
@@ -82,6 +85,19 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
           </p>
         </div>
 
+        <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+          <input
+            type="checkbox"
+            className="w-4 h-4 accent-brand-600"
+            checked={data.noSalary}
+            onChange={e => { setErrors({}); update(e.target.checked
+              ? { noSalary: true, grossSalaryMonthly: '', basicSalaryMonthly: '', hasBonus: false, bonus: '', hasHRA: false, hasProfTax: false, hasEmployerNPS: false }
+              : { noSalary: false, hasBonus: null }) }}
+          />
+          I have no salary this year (for example, I only freelance)
+        </label>
+
+        {!data.noSalary && <>
         {/* Side-by-side salary inputs */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {/* Gross first */}
@@ -230,6 +246,8 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
             </div>
           )}
         </div>
+
+        </>}
 
         <button
           type="button"

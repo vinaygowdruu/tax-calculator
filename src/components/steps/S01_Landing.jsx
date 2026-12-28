@@ -121,7 +121,7 @@ export default function S01_Landing({ goNext }) {
             </div>
 
             <p className="mt-4 text-xs text-gray-400">
-              Built for salaried individuals only · FY 2025-26 and 2026-27
+              For salaried people and freelancers · FY 2025-26 and 2026-27
             </p>
           </div>
 
@@ -267,7 +267,7 @@ export default function S01_Landing({ goNext }) {
 
       <footer className="w-full max-w-7xl mx-auto px-4 sm:px-8 py-5 mt-6 border-t border-gray-100">
         <p className="text-xs text-center text-gray-400">
-          Built for salaried individuals only · FY 2025-26 and 2026-27 · No data saved · Not financial advice
+          For salaried people and freelancers · FY 2025-26 and 2026-27 · No data saved · Not financial advice
         </p>
       </footer>
     </div>

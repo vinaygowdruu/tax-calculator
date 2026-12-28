@@ -1,0 +1,8 @@
+document,kind,payer,amount,tds
+form16,salary,Kaveri Demo Systems Pvt Ltd,1800000,150800
+form16,investments_80c,Kaveri Demo Systems Pvt Ltd,86400,0
+ais,salary,KAVERI DEMO SYSTEMS PRIVATE LIMITED,1800000,150800
+ais,fd_interest,Demo Bank Jayanagar,42000,4200
+ais,savings_interest,Demo Bank Jayanagar,6300,0
+ais,dividend,Demo Motors Ltd,8500,0
+ais,dividend,Demo Motors Ltd.,8500,0

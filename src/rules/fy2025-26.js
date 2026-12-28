@@ -81,5 +81,15 @@ export default {
     homeLoanInterest: { name: 'Home loan interest', value: 2_00_000, section: '24(b)', source: SOURCES.deductions2627 },
     savingsInterest: { name: 'Savings interest, below 60', value: 10_000, section: '80TTA', source: SOURCES.deductions2627 },
     seniorInterest: { name: 'Savings and FD interest, 60 and above', value: 50_000, section: '80TTB', source: SOURCES.deductions2627 },
+
+    // Rent, freelance work and gains
+    rentShareAllowed: { name: 'Flat 30% deduction on rent', value: 0.30, section: '24(a)', source: SOURCES.house },
+    houseLossLimit: { name: 'House loss usable against other income (old regime)', value: 2_00_000, section: '71', source: SOURCES.house },
+    freelance: { name: 'Freelance income at a flat 50%', value: { share: 0.50, limit: 50_00_000, digitalLimit: 75_00_000 }, section: '44ADA', source: SOURCES.freelance },
+    gainsEquityShort: { name: 'Short-term gains on listed shares and equity funds', value: 0.20, section: '111A', source: SOURCES.gains },
+    gainsEquityLong: { name: 'Long-term gains on listed shares and equity funds', value: { rate: 0.125, exempt: 1_25_000 }, section: '112A', source: SOURCES.gains },
+    gainsOtherLong: { name: 'Other long-term gains', value: 0.125, section: '112', source: SOURCES.gains },
+    crypto: { name: 'Crypto gains', value: 0.30, section: '115BBH', source: SOURCES.crypto },
+    surchargeCapOnGains: { name: 'Highest surcharge on dividends and capital gains', value: 0.15, section: 'Finance Act 2025', source: SOURCES.surcharge2526 },
   },
 }

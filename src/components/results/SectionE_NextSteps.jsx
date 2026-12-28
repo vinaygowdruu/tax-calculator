@@ -39,7 +39,7 @@ export default function SectionE_NextSteps({ results, data }) {
   if (isNewRecommended && newRegime.totalTax === 0) {
     suggestions.push({
       icon: '🎉',
-      text: 'Your income is under ₹12.75 lakh and your new regime tax is zero. You do not need to make any tax-saving investments this year unless you want to for your own financial goals.',
+      text: 'Your new regime tax is zero. You do not need to make any tax-saving investments this year unless you want to for your own financial goals.',
     })
   }
 

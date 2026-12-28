@@ -4,6 +4,7 @@ import FrequencyInput from '../FrequencyInput'
 import CommonQuestions from '../CommonQuestions'
 import ConfusedLink from '../ConfusedLink'
 import { getYear } from '../../rules/index.js'
+import MoreIncome, { moreIncomeErrors } from '../MoreIncome'
 
 const QUESTIONS = [
   {
@@ -41,6 +42,7 @@ export default function S06_OtherIncome({ data, update, goNext, goBack, reset, s
     if (data.hasOtherIncome === null) {
       e.hasOtherIncome = 'Please answer this question.'
     }
+    Object.assign(e, moreIncomeErrors(data))
     if (Object.keys(e).length > 0) { setErrors(e); return }
     if (!data.hasOtherIncome) {
       update({ fdInterest: '', savingsInterest: '' })
@@ -57,7 +59,7 @@ export default function S06_OtherIncome({ data, update, goNext, goBack, reset, s
             <p className="text-xs font-medium text-brand-600 uppercase tracking-wide">Other Income</p>
           </div>
           <h2 className="text-xl font-bold text-gray-900 leading-tight">
-            Did your bank pay you any interest this year?
+            What else did you earn this year?
           </h2>
           <div className="mt-1.5 space-y-1">
             <p className="text-sm text-gray-500">
@@ -131,6 +133,8 @@ export default function S06_OtherIncome({ data, update, goNext, goBack, reset, s
             </p>
           </div>
         )}
+
+        <MoreIncome data={data} update={update} errors={errors} />
 
         <button
           type="button"

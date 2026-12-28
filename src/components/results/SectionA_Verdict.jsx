@@ -5,7 +5,7 @@ function getVerdictSentence(results, data) {
 
   // Zero tax under new regime
   if (recommended === 'new' && newRegime.totalTax === 0) {
-    return "Your income falls under ₹12.75 lakh. Under the new regime you pay zero tax this year. No investments needed, no paperwork required."
+    return "Under the new regime you pay zero tax this year. You do not need any tax-saving investments."
   }
 
   // Very close — savings under ₹5,000
@@ -16,7 +16,7 @@ function getVerdictSentence(results, data) {
 
   // New regime wins — deductions didn't overcome lower slabs
   if (recommended === 'new') {
-    const totalOldDeductions = newRegime.grossIncome - oldRegime.taxableIncome
+    const totalOldDeductions = oldRegime.grossIncome - oldRegime.taxableIncome
     return `Even with ${fmt(totalOldDeductions)} in deductions under the old regime, the new regime's lower slab rates still save you more. The new regime gives you a flat ₹75,000 standard deduction and taxes your income at lower rates — that's enough to beat the old regime here.`
   }
 

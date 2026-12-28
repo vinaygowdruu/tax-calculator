@@ -4,10 +4,13 @@ import SectionC_DetailedBreakdown from '../results/SectionC_DetailedBreakdown'
 import SectionD_Education from '../results/SectionD_Education'
 import SectionE_NextSteps from '../results/SectionE_NextSteps'
 import SectionF_YearsAndSources from '../results/SectionF_YearsAndSources'
+import SectionG_Planner from '../results/SectionG_Planner'
+import SectionH_Papers from '../results/SectionH_Papers'
 import Quote from '../Quote'
+import { computeTax } from '../../taxEngine'
 import { getYear } from '../../rules/index.js'
 
-export default function S14_Results({ results, data, reset, skipTo }) {
+export default function S14_Results({ results, data, update, setResults, reset, skipTo }) {
   if (!results) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -50,6 +53,8 @@ export default function S14_Results({ results, data, reset, skipTo }) {
           {/* Left — verdict, next steps, education */}
           <div className="lg:col-span-7 space-y-4">
             <SectionA_Verdict results={results} data={data} />
+            <SectionH_Papers data={data} onCorrect={fixed => { update(fixed); setResults(computeTax(fixed)) }} />
+            <SectionG_Planner data={data} />
             <SectionE_NextSteps results={results} data={data} />
             <SectionD_Education results={results} data={data} />
 
@@ -57,8 +62,7 @@ export default function S14_Results({ results, data, reset, skipTo }) {
             <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl space-y-1.5">
               <p className="text-xs text-amber-800 leading-relaxed">
                 <span className="font-semibold">Important disclaimer:</span> This is an estimate based on the information you provided — not exact tax advice.
-                Your actual tax may differ due to factors this calculator does not cover, such as
-                capital gains, rental income, or other sources of income.
+                It does not cover losses on shares or property, foreign income tax credits, businesses with full accounts, or interest and fees for late payment.
               </p>
               <p className="text-xs text-amber-800 leading-relaxed">
                 Always verify your numbers with a qualified Chartered Accountant or the official income tax portal
@@ -115,7 +119,7 @@ export default function S14_Results({ results, data, reset, skipTo }) {
               </div>
 
               <p className="text-xs text-center text-gray-300 pb-2">
-                Built for salaried individuals only · {year.label}
+                For salaried people and freelancers · {year.label}
               </p>
             </div>
           </div>

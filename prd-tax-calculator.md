@@ -1,3 +1,5 @@
+> **Older document.** This describes version 1. See `README.md` for what the app does now.
+
 # TaxClarity — Complete Product Specification
 ## Indian Income Tax Calculator FY 2025-26
 
