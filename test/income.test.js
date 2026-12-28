@@ -91,6 +91,20 @@ test('crypto does not get the 15% surcharge limit', () => {
   assert.equal(r.surchargeRate, 0.25)
 })
 
+test('the unused tax-free slab is used once, not once per gain', () => {
+  const r = at(2_75_000, { moreIncome: ['shares', 'otherGains'], equityShort: 2_50_000, otherLong: 2_00_000 }).newRegime
+  assert.equal(r.gainsTax, 10_000 + 25_000)
+})
+
+test('other income crossing 2 crore, with large gains, gets marginal relief', () => {
+  const left = extra => {
+    const r = at(2_00_75_000 + extra, { moreIncome: ['otherGains'], otherLong: 3_00_00_000 }).newRegime
+    return extra - (r.totalTax - r.cess)
+  }
+  assert.ok(left(12_000) >= left(0) - 2)
+  assert.ok(at(2_00_87_000, { moreIncome: ['otherGains'], otherLong: 3_00_00_000 }).newRegime.surchargeRelief > 0)
+})
+
 // ── Thousands of made-up people ──────────────────────────────
 function random(seed) { // mulberry32: the same seed gives the same people
   return () => {

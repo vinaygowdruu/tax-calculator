@@ -40,7 +40,7 @@ test('papers that agree with you produce no findings', () => {
 })
 
 test('when two papers disagree, we say so and correct nothing', () => {
-  const { findings, after, before } = check('form16,salary,X,1800000,150800\nais,salary,X,1950000,150800')
+  const { findings, after, before } = check('form16,salary,X,1850000,150800\nais,salary,X,1950000,150800')
   assert.deepEqual(findings.map(f => f.type), ['papers-disagree'])
   assert.equal(after.bestTax, before.bestTax)
 })

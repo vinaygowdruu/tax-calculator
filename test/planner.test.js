@@ -6,13 +6,15 @@ import { computeTax } from '../src/taxEngine.js'
 const base = { fy: '2026-27', ageGroup: 'below60', has80CItems: [], investments80C: {} }
 
 test('break-even is the smallest extra deduction that makes the old regime win', () => {
-  const p = { ...base, grossSalaryMonthly: 1_50_000 }
-  const { status, amount } = breakEven(p)
-  assert.equal(status, 'needs')
-  const old = extra => computeTax({ ...p, whatIfDeduction: extra }).oldRegime.totalTax
-  const target = computeTax(p).newRegime.totalTax
-  assert.ok(old(amount) < target)
-  assert.ok(old(amount - 1) >= target)
+  for (let grossSalaryMonthly = 1_20_000; grossSalaryMonthly < 4_00_000; grossSalaryMonthly += 7_321) {
+    const p = { ...base, grossSalaryMonthly }
+    const { status, amount } = breakEven(p)
+    assert.equal(status, 'needs')
+    const old = extra => computeTax({ ...p, whatIfDeduction: extra }).oldRegime.totalTax
+    const target = computeTax(p).newRegime.totalTax
+    assert.ok(old(amount) < target)
+    assert.ok(old(amount - 1) >= target)
+  }
 })
 
 test('break-even says "cannot" when new-regime tax is already zero', () => {

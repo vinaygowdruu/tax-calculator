@@ -134,7 +134,7 @@ export default function S06_OtherIncome({ data, update, goNext, goBack, reset, s
           </div>
         )}
 
-        <MoreIncome data={data} update={update} errors={errors} />
+        <MoreIncome data={data} update={fields => { update(fields); setErrors({}) }} errors={errors} />
 
         <button
           type="button"
