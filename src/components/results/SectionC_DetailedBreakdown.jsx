@@ -1,22 +1,11 @@
 import { useState } from 'react'
 import { fmt } from '../../utils'
-import {
-  NEW_REGIME_SLABS,
-  OLD_REGIME_SLABS_BELOW60,
-  OLD_REGIME_SLABS_SENIOR,
-  OLD_REGIME_SLABS_SUPER_SENIOR,
-} from '../../constants'
+import { getYear, oldSlabs, sectionLabel } from '../../rules/index.js'
 
 // ─── Slab helpers ──────────────────────────────────────────────────────────────
 
 function fmtN(n) {
   return Number(n).toLocaleString('en-IN')
-}
-
-function getOldSlabs(ageGroup) {
-  if (ageGroup === 'senior') return OLD_REGIME_SLABS_SENIOR
-  if (ageGroup === 'superSenior') return OLD_REGIME_SLABS_SUPER_SENIOR
-  return OLD_REGIME_SLABS_BELOW60
 }
 
 function fmtL(n) {
@@ -142,14 +131,14 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
   const [open, setOpen] = useState(false)
   const { newRegime: n, oldRegime: o, recommended } = results
 
+  const { rules } = getYear(data.fy)
   const isNewWinner = recommended === 'new'
 
   const newTaxAfterRebate = Math.max(0, n.slabTax - n.rebate - (n.marginalRelief || 0))
   const oldTaxAfterRebate = Math.max(0, o.slabTax - o.rebate)
 
-  const newSlabRows = computeSlabRows(n.taxableIncome, NEW_REGIME_SLABS)
-  const oldSlabs = getOldSlabs(data?.ageGroup)
-  const oldSlabRows = computeSlabRows(o.taxableIncome, oldSlabs)
+  const newSlabRows = computeSlabRows(n.taxableIncome, rules.slabsNew.value)
+  const oldSlabRows = computeSlabRows(o.taxableIncome, oldSlabs(rules, data.ageGroup))
 
   return (
     <div className="border border-gray-200 rounded-xl overflow-hidden">
@@ -218,7 +207,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
           />
           {o.deduction80D > 0 && (
             <Row
-              label="Health insurance 80D"
+              label="Health insurance"
               newVal=""
               oldVal={`− ${fmt(o.deduction80D)}`}
               deduction
@@ -227,7 +216,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
           )}
           {o.deductionPersonalNPS > 0 && (
             <Row
-              label="NPS personal contribution 80CCD(1B)"
+              label="Your own NPS contribution"
               newVal=""
               oldVal={`− ${fmt(o.deductionPersonalNPS)}`}
               deduction
@@ -236,7 +225,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
           )}
           {(n.employerNPSDeduction > 0 || o.employerNPSDeduction > 0) && (
             <Row
-              label="Employer NPS 80CCD(2)"
+              label="Employer NPS"
               newVal={n.employerNPSDeduction > 0 ? `− ${fmt(n.employerNPSDeduction)}` : '₹0'}
               oldVal={o.employerNPSDeduction > 0 ? `− ${fmt(o.employerNPSDeduction)}` : '₹0'}
               deduction={n.employerNPSDeduction > 0 || o.employerNPSDeduction > 0}
@@ -244,7 +233,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
           )}
           {o.deductionHomeLoanInterest > 0 && (
             <Row
-              label="Home loan interest Section 24(b)"
+              label="Home loan interest"
               newVal=""
               oldVal={`− ${fmt(o.deductionHomeLoanInterest)}`}
               deduction
@@ -253,7 +242,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
           )}
           {o.deduction80TTA_TTB > 0 && (
             <Row
-              label="Savings interest 80TTA / 80TTB"
+              label="Savings interest"
               newVal=""
               oldVal={`− ${fmt(o.deduction80TTA_TTB)}`}
               deduction
@@ -290,7 +279,7 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
 
           {/* ── Adjustments after slabs ── */}
           <Row
-            label="Section 87A rebate (government relief)"
+            label={`Rebate, ${sectionLabel(rules.rebateNew)}`}
             newVal={n.rebate > 0 ? `− ${fmt(n.rebate)}` : '₹0'}
             oldVal={o.rebate > 0 ? `− ${fmt(o.rebate)}` : '₹0'}
             deduction={n.rebate > 0 || o.rebate > 0}

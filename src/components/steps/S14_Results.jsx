@@ -3,7 +3,9 @@ import SectionB_TaxSummary from '../results/SectionB_TaxSummary'
 import SectionC_DetailedBreakdown from '../results/SectionC_DetailedBreakdown'
 import SectionD_Education from '../results/SectionD_Education'
 import SectionE_NextSteps from '../results/SectionE_NextSteps'
+import SectionF_YearsAndSources from '../results/SectionF_YearsAndSources'
 import Quote from '../Quote'
+import { getYear } from '../../rules/index.js'
 
 export default function S14_Results({ results, data, reset, skipTo }) {
   if (!results) {
@@ -13,6 +15,8 @@ export default function S14_Results({ results, data, reset, skipTo }) {
       </div>
     )
   }
+
+  const year = getYear(data.fy)
 
   return (
     <div className="flex flex-col min-h-screen bg-[#F5F7FA]">
@@ -34,7 +38,7 @@ export default function S14_Results({ results, data, reset, skipTo }) {
           </button>
           <span className="text-sm font-semibold text-gray-700">Your Tax Result</span>
           <span className="text-xs font-medium text-gray-500 bg-brand-50 text-brand-600 rounded-full px-2.5 py-1 ml-auto">
-            FY 2025-26
+            {year.label}
           </span>
         </div>
       </div>
@@ -93,11 +97,12 @@ export default function S14_Results({ results, data, reset, skipTo }) {
             <div className="sticky top-16 space-y-4">
               <SectionB_TaxSummary results={results} data={data} />
               <SectionC_DetailedBreakdown results={results} data={data} />
+              <SectionF_YearsAndSources data={data} />
 
               {/* Trust strip */}
               <div className="grid grid-cols-3 gap-2 pt-1">
                 {[
-                  { icon: '🛡️', label: 'FY 2025-26 Rules', sub: 'Based on latest tax slabs' },
+                  { icon: '🛡️', label: `${year.label} rules`, sub: 'Each rule shows its source' },
                   { icon: '🔒', label: 'Your data is private', sub: "We don't store your data" },
                   { icon: '⏱️', label: 'Takes 3–5 minutes', sub: 'Quick & easy process' },
                 ].map(item => (
@@ -110,7 +115,7 @@ export default function S14_Results({ results, data, reset, skipTo }) {
               </div>
 
               <p className="text-xs text-center text-gray-300 pb-2">
-                Built for salaried individuals only · FY 2025-26
+                Built for salaried individuals only · {year.label}
               </p>
             </div>
           </div>

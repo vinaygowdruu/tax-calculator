@@ -1,6 +1,8 @@
 import { fmt } from '../../utils'
+import { filingAdvice, getYear, yearEnded } from '../../rules/index.js'
 
-function TDSMessage({ tds, tdsDeducted }) {
+function TDSMessage({ tds, tdsDeducted, year }) {
+  const ended = yearEnded(year)
   if (!tdsDeducted) return null
 
   const { type, amount } = tds
@@ -14,9 +16,9 @@ function TDSMessage({ tds, tdsDeducted }) {
           </svg>
         </div>
         <div>
-          <p className="text-sm font-semibold text-green-800">You're getting a refund of {fmt(amount)}</p>
+          <p className="text-sm font-semibold text-green-800">{ended ? 'You can claim a refund of' : 'You are on track for a refund of'} {fmt(amount)}</p>
           <p className="text-xs text-green-700 mt-0.5">
-            You overpaid TDS. File your income tax return to claim this refund. Last date: 31st July 2026.
+            More TDS is being cut than your tax. File your income tax return to claim it back. {filingAdvice(year)}
           </p>
         </div>
       </div>
@@ -32,9 +34,11 @@ function TDSMessage({ tds, tdsDeducted }) {
           </svg>
         </div>
         <div>
-          <p className="text-sm font-semibold text-red-800">You still owe {fmt(amount)} in tax</p>
+          <p className="text-sm font-semibold text-red-800">{ended ? 'You still owe' : 'You are on track to owe'} {fmt(amount)} in tax</p>
           <p className="text-xs text-red-700 mt-0.5">
-            Pay this as self-assessment tax before filing your return to avoid interest and penalties.
+            {ended
+              ? 'Pay this as self-assessment tax before filing your return, to limit interest.'
+              : 'Ask your employer to cut more TDS, or pay advance tax, before the year ends.'}
           </p>
         </div>
       </div>
@@ -139,7 +143,7 @@ export default function SectionB_TaxSummary({ results, data }) {
       )}
 
       {/* Refund / Payable / Settled */}
-      <TDSMessage tds={tds} tdsDeducted={tdsDeducted} />
+      <TDSMessage tds={tds} tdsDeducted={tdsDeducted} year={getYear(data.fy)} />
 
       {/* Advance tax warning for FD income without employer coverage */}
       {data && data.hasOtherIncome && Number(data.fdInterest) > 0 && tds.type === 'payable' && (
@@ -150,7 +154,7 @@ export default function SectionB_TaxSummary({ results, data }) {
           <p className="text-xs text-amber-800 leading-relaxed">
             <strong>About your FD interest:</strong> Your employer's TDS may not cover the tax on your FD income.
             If the balance due is more than ₹10,000, you may need to pay advance tax in quarterly instalments
-            to avoid interest charges under Section 234B/234C. Check with a CA or the income tax portal.
+            to avoid interest charges. Check with a CA or the income tax portal.
           </p>
         </div>
       )}

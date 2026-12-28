@@ -1,11 +1,6 @@
 import { useState } from 'react'
 import { computeTax } from '../taxEngine'
-import {
-  NEW_REGIME_SLABS,
-  OLD_REGIME_SLABS_BELOW60,
-  OLD_REGIME_SLABS_SENIOR,
-  OLD_REGIME_SLABS_SUPER_SENIOR,
-} from '../constants'
+import { getYear, oldSlabs, sectionLabel } from '../rules/index.js'
 
 function fmtN(n) {
   return Number(n).toLocaleString('en-IN')
@@ -13,12 +8,6 @@ function fmtN(n) {
 
 function fmt(n) {
   return `₹${fmtN(n)}`
-}
-
-function getOldSlabs(ageGroup) {
-  if (ageGroup === 'senior') return OLD_REGIME_SLABS_SENIOR
-  if (ageGroup === 'superSenior') return OLD_REGIME_SLABS_SUPER_SENIOR
-  return OLD_REGIME_SLABS_BELOW60
 }
 
 function slabLabel(prevLimit, upTo) {
@@ -90,6 +79,7 @@ const EMPTY_REGIME = {
 }
 
 export default function TaxPreviewPanel({ data }) {
+  const { label: yearLabel, rules } = getYear(data.fy)
   const [userPickedRegime, setUserPickedRegime] = useState(null)
 
   const grossSalary = (Number(data.grossSalaryMonthly) || 0) * 12
@@ -124,7 +114,7 @@ export default function TaxPreviewPanel({ data }) {
   const regime = userPickedRegime !== null ? userPickedRegime : (computeSuccess ? betterRegime : 'new')
 
   const activeData = regime === 'new' ? newRegimeData : oldRegimeData
-  const slabs = regime === 'new' ? NEW_REGIME_SLABS : getOldSlabs(data.ageGroup)
+  const slabs = regime === 'new' ? rules.slabsNew.value : oldSlabs(rules, data.ageGroup)
   const slabRows = computeSuccess ? computeSlabRows(activeData.taxableIncome, slabs) : []
 
   return (
@@ -134,7 +124,7 @@ export default function TaxPreviewPanel({ data }) {
       <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100">
         <p className="text-sm font-bold text-gray-900">Your Live Tax Estimate</p>
         <span className="text-xs font-semibold text-brand-600 bg-brand-50 border border-brand-100 rounded-full px-2.5 py-0.5">
-          FY 2025-26
+          {yearLabel}
         </span>
       </div>
 
@@ -221,7 +211,7 @@ export default function TaxPreviewPanel({ data }) {
                   <LineRow label="Professional tax" amount={`− ${fmt(activeData.professionalTaxDeduction)}`} green />
                 )}
                 {activeData.employerNPSDeduction > 0 && (
-                  <LineRow label="Employer NPS 80CCD(2)" amount={`− ${fmt(activeData.employerNPSDeduction)}`} green />
+                  <LineRow label="Employer NPS" amount={`− ${fmt(activeData.employerNPSDeduction)}`} green />
                 )}
                 {regime === 'old' && activeData.hraExemption > 0 && (
                   <LineRow label="HRA exemption" amount={`− ${fmt(activeData.hraExemption)}`} green />
@@ -230,16 +220,16 @@ export default function TaxPreviewPanel({ data }) {
                   <LineRow label="80C (EPF, PPF, ELSS…)" amount={`− ${fmt(activeData.deduction80C)}`} green />
                 )}
                 {regime === 'old' && activeData.deduction80D > 0 && (
-                  <LineRow label="Health insurance 80D" amount={`− ${fmt(activeData.deduction80D)}`} green />
+                  <LineRow label="Health insurance" amount={`− ${fmt(activeData.deduction80D)}`} green />
                 )}
                 {regime === 'old' && activeData.deductionPersonalNPS > 0 && (
-                  <LineRow label="Personal NPS 80CCD(1B)" amount={`− ${fmt(activeData.deductionPersonalNPS)}`} green />
+                  <LineRow label="Your own NPS" amount={`− ${fmt(activeData.deductionPersonalNPS)}`} green />
                 )}
                 {regime === 'old' && activeData.deductionHomeLoanInterest > 0 && (
-                  <LineRow label="Home loan interest 24(b)" amount={`− ${fmt(activeData.deductionHomeLoanInterest)}`} green />
+                  <LineRow label="Home loan interest" amount={`− ${fmt(activeData.deductionHomeLoanInterest)}`} green />
                 )}
                 {regime === 'old' && activeData.deduction80TTA_TTB > 0 && (
-                  <LineRow label="Savings interest 80TTA/TTB" amount={`− ${fmt(activeData.deduction80TTA_TTB)}`} green />
+                  <LineRow label="Savings interest" amount={`− ${fmt(activeData.deduction80TTA_TTB)}`} green />
                 )}
                 {regime === 'new' && activeData.employerNPSDeduction === 0 && (
                   <div className="flex items-start gap-1.5 mt-1.5 p-2 bg-gray-50 rounded-lg">
@@ -286,7 +276,7 @@ export default function TaxPreviewPanel({ data }) {
               {/* Adjustments */}
               <div className="space-y-0.5">
                 {activeData.rebate > 0 && (
-                  <LineRow label="Section 87A rebate" amount={`− ${fmt(activeData.rebate)}`} green />
+                  <LineRow label={`Rebate, ${sectionLabel(rules.rebateNew)}`} amount={`− ${fmt(activeData.rebate)}`} green />
                 )}
                 {activeData.marginalRelief > 0 && (
                   <LineRow label="Marginal relief" amount={`− ${fmt(activeData.marginalRelief)}`} green />

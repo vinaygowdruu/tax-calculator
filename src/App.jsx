@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { DEFAULT_YEAR } from './rules/index.js'
 import S01_Landing from './components/steps/S01_Landing'
 import S02_FinancialYear from './components/steps/S02_FinancialYear'
 import S03_AgeGroup from './components/steps/S03_AgeGroup'
@@ -20,7 +21,7 @@ const PROGRESS_STEPS = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 const TOTAL_PROGRESS = PROGRESS_STEPS.length
 
 export const INITIAL_STATE = {
-  fy: '2025-26',
+  fy: DEFAULT_YEAR,          // id of a file in src/rules/
   ageGroup: null,            // 'below60' | 'senior' | 'superSenior'
   basicSalaryMonthly: '',
   grossSalaryMonthly: '',     // before PF, professional tax and TDS
@@ -38,7 +39,7 @@ export const INITIAL_STATE = {
   savingsInterest: '',
   paysRent: null,
   monthlyRent: '',
-  cityType: null,            // 'metro' | 'nonMetro'
+  cityType: null,            // 'metro' | 'newMetro' | 'nonMetro'
   hasHRAInSalary: null,
   investments80C: {
     epf: '',

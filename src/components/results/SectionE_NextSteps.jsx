@@ -1,5 +1,5 @@
 import { fmt, calc80CTotal, toNum } from '../../utils'
-import { CAP_80C } from '../../constants'
+import { filingAdvice, getYear, sectionLabel, yearEnded } from '../../rules/index.js'
 
 function Suggestion({ icon, text, highlight }) {
   return (
@@ -18,6 +18,9 @@ function Suggestion({ icon, text, highlight }) {
 export default function SectionE_NextSteps({ results, data }) {
   const { newRegime, oldRegime, recommended, savings, tds, tdsDeducted } = results
 
+  const year = getYear(data.fy)
+  const ended = yearEnded(year)
+  const CAP_80C = year.rules.cap80C.value
   const isOldRecommended = recommended === 'old'
   const isNewRecommended = recommended === 'new'
   const total80C = calc80CTotal(data)
@@ -52,7 +55,7 @@ export default function SectionE_NextSteps({ results, data }) {
   if (!data.hasPersonalNPS && (isOldRecommended || savings < 5000)) {
     suggestions.push({
       icon: '🏦',
-      text: 'You are not claiming any NPS personal deduction. Investing up to ₹50,000 in NPS gives you an additional deduction over your 80C limit under the old regime (Section 80CCD(1B)). This is separate from and in addition to your 80C limit.',
+      text: `You are not claiming any NPS personal deduction. Investing up to ₹50,000 in NPS gives you an additional deduction under the old regime (${sectionLabel(year.rules.capOwnNPS)}), on top of your 80C limit.`,
     })
   }
 
@@ -76,7 +79,7 @@ export default function SectionE_NextSteps({ results, data }) {
   if (tdsDeducted > 0 && tds.type === 'refund') {
     suggestions.push({
       icon: '💰',
-      text: `You have overpaid ${fmt(tds.amount)} in TDS this year. File your income tax return (ITR) to claim this refund. The last date for filing is 31st July 2026.`,
+      text: `TDS is ${fmt(tds.amount)} more than your tax. File your income tax return (ITR) to claim it back. ${filingAdvice(year)}`,
     })
   }
 
@@ -84,7 +87,9 @@ export default function SectionE_NextSteps({ results, data }) {
   if (tdsDeducted > 0 && tds.type === 'payable') {
     suggestions.push({
       icon: '⚠️',
-      text: `You still owe ${fmt(tds.amount)} in tax. Pay this as self-assessment tax (through the income tax portal) before filing your return to avoid interest and penalties under Section 234.`,
+      text: ended
+        ? `You still owe ${fmt(tds.amount)} in tax. Pay it as self-assessment tax on the income tax portal before filing your return. ${filingAdvice(year)}`
+        : `You are on track to owe ${fmt(tds.amount)}. Ask your employer to cut more TDS, or pay advance tax, before the year ends.`,
     })
   }
 
@@ -93,7 +98,9 @@ export default function SectionE_NextSteps({ results, data }) {
     const taxDue = isNewRecommended ? newRegime.totalTax : oldRegime.totalTax
     suggestions.push({
       icon: '⚠️',
-      text: `No TDS was deducted. You owe ${fmt(taxDue)} in tax. Pay this as self-assessment tax before filing your return.`,
+      text: ended
+        ? `No TDS was deducted. You owe ${fmt(taxDue)} in tax. Pay it as self-assessment tax before filing your return. ${filingAdvice(year)}`
+        : `No TDS is being deducted. You are on track to owe ${fmt(taxDue)}. Pay it as advance tax before the year ends.`,
     })
   }
 

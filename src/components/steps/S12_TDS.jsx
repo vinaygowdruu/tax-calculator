@@ -2,8 +2,9 @@ import { useState } from 'react'
 import StepWrapper from '../StepWrapper'
 import NumberInput from '../NumberInput'
 import CommonQuestions from '../CommonQuestions'
+import { getYear, yearEnded } from '../../rules/index.js'
 
-const QUESTIONS = [
+const questions = form => [
   {
     q: "I'm not sure if my employer deducts TDS. How do I find out?",
     a: "Look at your monthly salary slip. There will be a line that says 'TDS', 'Income Tax' or 'IT Deduction'. If you see a non-zero number there, your employer is deducting TDS. If you've never seen such a line, select No.",
@@ -21,20 +22,21 @@ const QUESTIONS = [
     a: "Yes. If TDS shows ₹0 on every slip, your employer either didn't deduct tax (perhaps because your income was below the taxable limit) or is deducting it differently. Select No in this case.",
   },
   {
-    q: "I don't have my Form 16 yet. What do I enter?",
-    a: "Form 16 is issued by your employer after March 31. If you don't have it yet, add up the TDS column from your monthly salary slips. Or you can enter 0 for now and revisit once you get Form 16.",
+    q: `I don't have my ${form} yet. What do I enter?`,
+    a: `${form} is issued by your employer after March 31. If you don't have it yet, add up the TDS column from your monthly salary slips. Or you can enter 0 for now and revisit once you get ${form}.`,
   },
   {
     q: "How do I find the exact TDS amount?",
-    a: "Three ways: (1) Add up the TDS line from each of your 12 monthly salary slips. (2) Check your Form 16 Part A — it shows total TDS deposited. (3) Log in to incometax.gov.in, go to 'View 26AS / AIS', and look at the tax deducted section.",
+    a: `Three ways: (1) Add up the TDS line from each of your 12 monthly salary slips. (2) Check your ${form} Part A — it shows total TDS deposited. (3) Log in to incometax.gov.in, go to 'View 26AS / AIS', and look at the tax deducted section.`,
   },
   {
     q: "I worked at two companies this year. What do I enter?",
-    a: "Add the TDS deducted by both employers and enter the combined total. Your Form 16 from each employer will show their respective amounts.",
+    a: `Add the TDS deducted by both employers and enter the combined total. Your ${form} from each employer will show their respective amounts.`,
   },
 ]
 
 export default function S12_TDS({ data, update, goNext, goBack, reset, showProgress, progressStep, TOTAL_PROGRESS, step }) {
+  const year = getYear(data.fy)
   const [errors, setErrors] = useState({})
 
   function validate() {
@@ -118,16 +120,18 @@ export default function S12_TDS({ data, update, goNext, goBack, reset, showProgr
           <div className="space-y-3 p-4 bg-brand-50 rounded-xl border border-brand-100">
             <NumberInput
               id="tds"
-              label="Total tax deducted from your salary this financial year (April 2025 – March 2026)"
+              label={`Total tax deducted from your salary for the full year (${year.period})`}
               value={data.tdsDeducted}
               onChange={v => { update({ tdsDeducted: v }); setErrors(p => ({ ...p, tdsDeducted: undefined })) }}
               placeholder="e.g. 85,000"
-              hint="Add up all 12 months. Check your Form 16 or salary slips."
+              hint={yearEnded(year)
+                ? `Add up all 12 months. Check your ${year.salaryCertificate} or salary slips.`
+                : 'Add what has been cut so far to what you expect for the remaining months.'}
               required
             />
             {errors.tdsDeducted && <p role="alert" className="mt-1 text-xs text-red-600">{errors.tdsDeducted}</p>}
             <p className="text-xs text-brand-700">
-              Not sure of the exact amount? Enter your best estimate. You can verify from Form 16 later.
+              Not sure of the exact amount? Enter your best estimate. You can verify from {year.salaryCertificate} later.
             </p>
           </div>
         )}
@@ -169,7 +173,7 @@ export default function S12_TDS({ data, update, goNext, goBack, reset, showProgr
           Calculate My Tax →
         </button>
 
-        <CommonQuestions questions={QUESTIONS} />
+        <CommonQuestions questions={questions(year.salaryCertificate)} />
       </div>
     </StepWrapper>
   )

@@ -4,6 +4,7 @@ import NumberInput from '../NumberInput'
 import FrequencyInput from '../FrequencyInput'
 import CommonQuestions from '../CommonQuestions'
 import ConfusedLink from '../ConfusedLink'
+import { getYear } from '../../rules/index.js'
 
 const QUESTIONS = [
   {
@@ -190,7 +191,7 @@ export default function S04_SalaryDetails({ data, update, goNext, goBack, reset,
                   value={data.bonus}
                   onChange={v => { update({ bonus: v }); clearError('bonus') }}
                   placeholder="e.g. 50,000"
-                  hint="Add up all bonuses, incentives and extra payouts you received (or expect) between April 2025 – March 2026."
+                  hint={`Add up all bonuses, incentives and extra payouts you received (or expect) in ${getYear(data.fy).period}.`}
                   required
                 />
                 {errors.bonus && <p role="alert" className="mt-1 text-xs text-red-600">{errors.bonus}</p>}

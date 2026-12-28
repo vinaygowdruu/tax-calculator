@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { computeTax, calculateHRAExemption } from '../src/taxEngine.js'
 
-const base = { ageGroup: 'below60', has80CItems: [], investments80C: {} }
+const base = { fy: '2025-26', ageGroup: 'below60', has80CItems: [], investments80C: {} }
 const annual = (gross, extra = {}) => computeTax({ ...base, grossSalaryMonthly: gross / 12, ...extra })
 
 // ── Gross salary ─────────────────────────────────────────────

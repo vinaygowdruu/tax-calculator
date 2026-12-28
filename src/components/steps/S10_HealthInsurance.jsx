@@ -2,6 +2,7 @@ import { useState } from 'react'
 import StepWrapper from '../StepWrapper'
 import NumberInput from '../NumberInput'
 import CommonQuestions from '../CommonQuestions'
+import { getYear, sectionLabel } from '../../rules/index.js'
 
 const QUESTIONS = [
   {
@@ -10,15 +11,15 @@ const QUESTIONS = [
   },
   {
     q: "My father pays the premium for our family policy. Can I still claim it?",
-    a: "No. Only premiums you personally pay count under Section 80D.",
+    a: "No. Only premiums you personally pay count.",
   },
   {
     q: "I pay insurance for my in-laws. Does that count as parents?",
-    a: "No. Section 80D only covers your own mother and father, not your spouse's parents.",
+    a: "No. This deduction only covers your own mother and father, not your spouse's parents.",
   },
   {
     q: "My parents are above 60 and uninsured. I spend on their medical bills. Can I claim anything?",
-    a: "Yes. If your parents are above 60 and not insured, you can claim actual medical expenses up to ₹50,000 under Section 80D. Select Yes for parents and enter the amount you spent.",
+    a: "Yes. If your parents are above 60 and not insured, you can claim actual medical expenses up to ₹50,000 a year. Select Yes for parents and enter the amount you spent.",
   },
   {
     q: "I have no health insurance at all. Is there anything to claim?",
@@ -80,8 +81,9 @@ function InsuranceCard({ title, subtitle, cap, checked, onToggle, amount, onAmou
 export default function S10_HealthInsurance({ data, update, goNext, goBack, reset, showProgress, progressStep, TOTAL_PROGRESS, step }) {
   const [errors, setErrors] = useState({})
   const isUserAbove60 = data.ageGroup === 'senior' || data.ageGroup === 'superSenior'
-  const selfCap   = isUserAbove60 ? 50_000 : 25_000
-  const parentCap = data.parentsAbove60 ? 50_000 : 25_000
+  const rule = getYear(data.fy).rules.healthInsurance
+  const selfCap   = isUserAbove60 ? rule.value.senior : rule.value.below60
+  const parentCap = data.parentsAbove60 ? rule.value.senior : rule.value.below60
 
   function validate() {
     const e = {}
@@ -125,7 +127,7 @@ export default function S10_HealthInsurance({ data, update, goNext, goBack, rese
             one for insuring yourself and one for insuring your parents.
             Answer both cards below.
           </p>
-          <p className="mt-1 text-xs text-gray-400">Section 80D — old regime only</p>
+          <p className="mt-1 text-xs text-gray-400">{sectionLabel(rule)} — old regime only</p>
         </div>
 
         {/* Card 1 — Self */}

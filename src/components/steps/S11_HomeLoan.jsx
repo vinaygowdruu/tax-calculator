@@ -2,6 +2,7 @@ import { useState } from 'react'
 import StepWrapper from '../StepWrapper'
 import NumberInput from '../NumberInput'
 import CommonQuestions from '../CommonQuestions'
+import { getYear, sectionLabel } from '../../rules/index.js'
 
 const QUESTIONS = [
   {
@@ -18,7 +19,7 @@ const QUESTIONS = [
   },
   {
     q: "My house is under construction. Does the interest count?",
-    a: "Not yet. Only completed, occupied properties qualify for Section 24(b) deduction.",
+    a: "Not yet. Only completed, occupied properties qualify for this deduction.",
   },
   {
     q: "Can I claim both HRA and home loan interest?",
@@ -70,7 +71,7 @@ export default function S11_HomeLoan({ data, update, goNext, goBack, reset, show
           </h2>
           <p className="mt-2 text-sm text-gray-500">
             Home loan interest reduces taxable income under old regime only.
-            <span className="block mt-1 text-xs text-gray-400">Section 24(b) — max ₹2,00,000 for self-occupied property</span>
+            <span className="block mt-1 text-xs text-gray-400">{sectionLabel(getYear(data.fy).rules.homeLoanInterest)} — max ₹2,00,000 for self-occupied property</span>
           </p>
         </div>
 
@@ -138,7 +139,7 @@ export default function S11_HomeLoan({ data, update, goNext, goBack, reset, show
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg">
                 <p className="text-xs text-amber-800 font-medium">You cannot claim this deduction.</p>
                 <p className="text-xs text-amber-700 mt-1">
-                  Section 24(b) requires the loan to be in your name or jointly in your name.
+                  The law requires the loan to be in your name or jointly in your name.
                   The deduction will be skipped.
                 </p>
               </div>

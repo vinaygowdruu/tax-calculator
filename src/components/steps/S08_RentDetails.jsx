@@ -2,11 +2,12 @@ import { useState } from 'react'
 import StepWrapper from '../StepWrapper'
 import NumberInput from '../NumberInput'
 import CommonQuestions from '../CommonQuestions'
+import { getYear, sectionLabel } from '../../rules/index.js'
 
 const QUESTIONS = [
   {
     q: "I live in Bangalore, Hyderabad, Pune or Ahmedabad. Which do I pick?",
-    a: "Pick 'All other cities' for FY 2025-26. These cities only become metro from FY 2026-27 onwards.",
+    a: "Pick the second option. These four cities moved from the 40% limit to the 50% limit on 1 April 2026, so the same rent can save you more tax in 2026-27 than in 2025-26.",
   },
   {
     q: "I pay rent in cash. Does it count?",
@@ -26,14 +27,17 @@ const CITY_OPTIONS = [
   {
     value: 'metro',
     label: 'Metro city',
-    description: 'Delhi, Mumbai, Kolkata or Chennai only',
-    tag: '50% of basic salary used for HRA',
+    description: 'Delhi, Mumbai, Kolkata or Chennai',
+  },
+  {
+    value: 'newMetro',
+    label: 'Newly added city',
+    description: 'Bengaluru, Hyderabad, Pune or Ahmedabad',
   },
   {
     value: 'nonMetro',
     label: 'All other cities',
-    description: 'Bangalore, Hyderabad, Pune, Ahmedabad, and everywhere else',
-    tag: '40% of basic salary used for HRA',
+    description: 'Everywhere else, including Noida, Gurugram and Navi Mumbai',
   },
 ]
 
@@ -71,7 +75,7 @@ export default function S08_RentDetails({ data, update, goNext, goBack, reset, s
           <h2 className="text-xl font-bold text-gray-900 leading-tight">Tell us about your rent</h2>
           <p className="mt-2 text-sm text-gray-500">
             HRA exemption uses three conditions. The lowest of the three is your tax benefit.
-            <span className="block mt-1 text-xs text-gray-400">Section 10(13A) — old regime only</span>
+            <span className="block mt-1 text-xs text-gray-400">{sectionLabel(getYear(data.fy).rules.hraCityShare)} — old regime only</span>
           </p>
         </div>
 
@@ -121,7 +125,7 @@ export default function S08_RentDetails({ data, update, goNext, goBack, reset, s
                     <div>
                       <span className={`text-sm font-semibold ${selected ? 'text-brand-900' : 'text-gray-900'}`}>{opt.label}</span>
                       <p className="text-xs text-gray-500 mt-0.5">{opt.description}</p>
-                      <span className="text-xs text-brand-600 font-medium">{opt.tag}</span>
+                      <span className="text-xs text-brand-600 font-medium">{Math.round(getYear(data.fy).rules.hraCityShare.value[opt.value] * 100)}% of basic salary used for HRA</span>
                     </div>
                   </label>
                 )

@@ -3,6 +3,7 @@ import StepWrapper from '../StepWrapper'
 import FrequencyInput from '../FrequencyInput'
 import CommonQuestions from '../CommonQuestions'
 import ConfusedLink from '../ConfusedLink'
+import { getYear } from '../../rules/index.js'
 
 const QUESTIONS = [
   {
@@ -81,7 +82,7 @@ export default function S06_OtherIncome({ data, update, goNext, goBack, reset, s
         {/* Yes/No */}
         <div className="space-y-3">
           <p className="text-sm font-medium text-gray-700">
-            Did you earn any interest from FDs or savings accounts in FY 2025-26?
+            Did you earn any interest from FDs or savings accounts in {getYear(data.fy).period}?
             <span className="text-red-500 ml-1" aria-hidden="true">*</span>
           </p>
           <div className="flex gap-3">

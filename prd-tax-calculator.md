@@ -8,6 +8,8 @@
 
 ---
 
+> **Rules by year:** all rates, limits, section numbers and filing dates now live in `src/rules/` (one file per year, each rule with its source). The numbers in this document describe FY 2025-26. Where they differ, the rule files and tests are correct.
+
 ## 1. Overview
 
 **What it is:** A single-page web app for salaried Indians to compare old vs new tax regime, find which saves more money, and see TDS refund/payable status for FY 2025-26.
@@ -1560,7 +1562,6 @@ These items were reviewed and deliberately excluded. They are NOT bugs — they 
 | Item | Reason for exclusion |
 |---|---|
 | **CTC-based salary input** | CTC includes employer PF and gratuity. The app asks for gross salary, which is on every salary slip. |
-| **Multi-year comparison** | Would require maintaining slab data for multiple FYs; current scope is FY 2025-26 only. |
 | **PDF/print export** | Nice-to-have; not critical for the core use case. |
 | **URL-based routing** | Single-page wizard; no need for back-button history or shareable URLs. |
 | **TypeScript** | Adds build complexity for a project this size; plain JSX is sufficient. |

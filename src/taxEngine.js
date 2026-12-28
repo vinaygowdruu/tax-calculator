@@ -1,25 +1,9 @@
 /**
- * Tax Engine — FY 2025-26
- * All functions are pure (no side effects). Input: the global state object from App.jsx.
+ * Tax engine. All functions are pure: same input, same answer.
+ * It holds the method only. Every rate and limit comes from src/rules/, chosen by data.fy.
  */
 
-import {
-  STANDARD_DEDUCTION_NEW, STANDARD_DEDUCTION_OLD,
-  PROF_TAX_CAP,
-  EMPLOYER_NPS_PCT_NEW, EMPLOYER_NPS_PCT_OLD_GOVT, EMPLOYER_NPS_PCT_OLD_PRIVATE,
-  SURCHARGE_NEW, SURCHARGE_OLD,
-  CAP_80C, CAP_80CCD1B,
-  CAP_80D_SELF_BELOW60, CAP_80D_SELF_ABOVE60,
-  CAP_80D_PARENTS_BELOW60, CAP_80D_PARENTS_ABOVE60,
-  CAP_24B, CAP_80TTA, CAP_80TTB,
-  REBATE_87A_NEW_INCOME_LIMIT, REBATE_87A_NEW_MAX,
-  MARGINAL_RELIEF_THRESHOLD,
-  REBATE_87A_OLD_INCOME_LIMIT, REBATE_87A_OLD_MAX,
-  CESS_RATE,
-  HRA_METRO_PCT, HRA_NONMETRO_PCT,
-  NEW_REGIME_SLABS,
-  OLD_REGIME_SLABS_BELOW60, OLD_REGIME_SLABS_SENIOR, OLD_REGIME_SLABS_SUPER_SENIOR,
-} from './constants.js'
+import { getYear, oldSlabs } from './rules/index.js'
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -90,7 +74,7 @@ export function calculateGrossIncome(data) {
 
 // ─── HRA Exemption ────────────────────────────────────────────────────────────
 
-export function calculateHRAExemption(data) {
+export function calculateHRAExemption(data, rules = getYear(data.fy).rules) {
   // Only applicable if user pays rent AND has HRA in salary
   if (!data.paysRent || !data.hasHRA || n(data.hraMonthly) === 0) return 0
   if (data.hasHRAInSalary === false) return 0
@@ -98,7 +82,7 @@ export function calculateHRAExemption(data) {
   const annualHRAReceived = n(data.hraMonthly) * 12
   const annualBasic       = n(data.basicSalaryMonthly) * 12
   const annualRentPaid    = n(data.monthlyRent) * 12
-  const hraPct = data.cityType === 'metro' ? HRA_METRO_PCT : HRA_NONMETRO_PCT
+  const hraPct = rules.hraCityShare.value[data.cityType] ?? rules.hraCityShare.value.nonMetro
 
   const condition1 = annualHRAReceived
   const condition2 = hraPct * annualBasic
@@ -111,47 +95,50 @@ export function calculateHRAExemption(data) {
 // ─── Step 2: New Regime ───────────────────────────────────────────────────────
 
 export function calculateNewRegimeTax(data) {
+  const { rules } = getYear(data.fy)
+  const slabs  = rules.slabsNew.value
+  const { incomeLimit, max: rebateMax } = rules.rebateNew.value
   const grossIncome        = calculateGrossIncome(data)
   const annualBasic        = n(data.basicSalaryMonthly) * 12
   // Professional tax Section 16(iii) is NOT allowed in the new regime.
   // Only standard deduction Section 16(ia) and employer NPS 80CCD(2) apply.
   const employerNPS        = data.hasEmployerNPS
-    ? Math.min(n(data.employerNPS), EMPLOYER_NPS_PCT_NEW * annualBasic)
+    ? Math.min(n(data.employerNPS), rules.employerNPSShare.value.new * annualBasic)
     : 0
 
   const taxableIncome = Math.max(
     0,
-    grossIncome - STANDARD_DEDUCTION_NEW - employerNPS
+    grossIncome - rules.standardDeductionNew.value - employerNPS
   )
 
-  const slabTax = applySlabs(taxableIncome, NEW_REGIME_SLABS)
+  const slabTax = applySlabs(taxableIncome, slabs)
 
   // Section 87A rebate — new regime
   let rebate = 0
-  if (taxableIncome <= REBATE_87A_NEW_INCOME_LIMIT) {
-    rebate = Math.min(slabTax, REBATE_87A_NEW_MAX)
+  if (taxableIncome <= incomeLimit) {
+    rebate = Math.min(slabTax, rebateMax)
   }
 
   // Marginal relief: if taxable income just above 12L, tax cannot exceed income above 12L
   let marginalRelief = 0
   let taxAfterRebate = Math.max(0, slabTax - rebate)
-  if (taxableIncome > MARGINAL_RELIEF_THRESHOLD && rebate === 0) {
-    const excess = taxableIncome - MARGINAL_RELIEF_THRESHOLD
+  if (taxableIncome > incomeLimit && rebate === 0) {
+    const excess = taxableIncome - incomeLimit
     if (taxAfterRebate > excess) {
       marginalRelief = taxAfterRebate - excess
       taxAfterRebate = excess
     }
   }
 
-  const sc = calculateSurcharge(taxableIncome, taxAfterRebate, NEW_REGIME_SLABS, SURCHARGE_NEW)
+  const sc = calculateSurcharge(taxableIncome, taxAfterRebate, slabs, rules.surchargeNew.value)
 
-  const cess     = Math.round((taxAfterRebate + sc.surcharge) * CESS_RATE)
+  const cess     = Math.round((taxAfterRebate + sc.surcharge) * rules.cess.value)
   const totalTax = taxAfterRebate + sc.surcharge + cess
 
   return {
     grossIncome,
     taxableIncome,
-    standardDeduction: STANDARD_DEDUCTION_NEW,
+    standardDeduction: rules.standardDeductionNew.value,
     professionalTaxDeduction: 0,   // not available in new regime
     employerNPSDeduction: employerNPS,
     slabTax,
@@ -168,6 +155,7 @@ export function calculateNewRegimeTax(data) {
 // ─── Step 3: Old Regime ───────────────────────────────────────────────────────
 
 export function calculateOldRegimeTax(data) {
+  const { rules } = getYear(data.fy)
   const grossIncome     = calculateGrossIncome(data)
   const annualBasic     = n(data.basicSalaryMonthly) * 12
   const isAbove60       = data.ageGroup === 'senior' || data.ageGroup === 'superSenior'
@@ -175,21 +163,21 @@ export function calculateOldRegimeTax(data) {
 
   // Deductions
   const professionalTax = data.hasProfTax
-    ? Math.min(n(data.professionalTax), PROF_TAX_CAP)
+    ? Math.min(n(data.professionalTax), rules.professionalTaxCap.value)
     : 0
-  const hraExemption    = calculateHRAExemption(data)
+  const hraExemption    = calculateHRAExemption(data, rules)
 
   // 80C
   const total80C = data.has80CItems.reduce((sum, key) => sum + n(data.investments80C[key]), 0)
-  const deduction80C = Math.min(total80C, CAP_80C)
+  const deduction80C = Math.min(total80C, rules.cap80C.value)
 
   // 80D
-  const selfCap   = isAbove60 ? CAP_80D_SELF_ABOVE60 : CAP_80D_SELF_BELOW60
+  const selfCap   = isAbove60 ? rules.healthInsurance.value.senior : rules.healthInsurance.value.below60
   const deduction80DSelf = data.hasSelfInsurance
     ? Math.min(n(data.selfInsurancePremium), selfCap)
     : 0
 
-  const parentCap = data.parentsAbove60 ? CAP_80D_PARENTS_ABOVE60 : CAP_80D_PARENTS_BELOW60
+  const parentCap = data.parentsAbove60 ? rules.healthInsurance.value.senior : rules.healthInsurance.value.below60
   const deduction80DParents = data.hasParentInsurance
     ? Math.min(n(data.parentInsurancePremium), parentCap)
     : 0
@@ -198,34 +186,34 @@ export function calculateOldRegimeTax(data) {
 
   // Home Loan Interest — Section 24(b)
   const deductionHomeLoanInterest = (data.hasHomeLoan && data.loanOwnership !== 'other')
-    ? Math.min(n(data.homeLoanInterest), CAP_24B)
+    ? Math.min(n(data.homeLoanInterest), rules.homeLoanInterest.value)
     : 0
 
   // 80TTA / 80TTB
   let deduction80TTA_TTB = 0
   if (isAbove60) {
     // 80TTB: savings + FD interest combined, up to 50,000
-    deduction80TTA_TTB = Math.min(n(data.savingsInterest) + n(data.fdInterest), CAP_80TTB)
+    deduction80TTA_TTB = Math.min(n(data.savingsInterest) + n(data.fdInterest), rules.seniorInterest.value)
   } else {
     // 80TTA: savings interest only, up to 10,000
-    deduction80TTA_TTB = Math.min(n(data.savingsInterest), CAP_80TTA)
+    deduction80TTA_TTB = Math.min(n(data.savingsInterest), rules.savingsInterest.value)
   }
 
   // Personal NPS 80CCD(1B)
   const deductionPersonalNPS = data.hasPersonalNPS
-    ? Math.min(n(data.personalNPS), CAP_80CCD1B)
+    ? Math.min(n(data.personalNPS), rules.capOwnNPS.value)
     : 0
 
   // Employer NPS 80CCD(2)
   const npsPct = data.employerType === 'government'
-    ? EMPLOYER_NPS_PCT_OLD_GOVT
-    : EMPLOYER_NPS_PCT_OLD_PRIVATE
+    ? rules.employerNPSShare.value.oldGovernment
+    : rules.employerNPSShare.value.oldPrivate
   const employerNPS = data.hasEmployerNPS
     ? Math.min(n(data.employerNPS), npsPct * annualBasic)
     : 0
 
   const totalDeductions =
-    STANDARD_DEDUCTION_OLD +
+    rules.standardDeductionOld.value +
     professionalTax +
     hraExemption +
     deduction80C +
@@ -238,29 +226,26 @@ export function calculateOldRegimeTax(data) {
   const taxableIncome = Math.max(0, grossIncome - totalDeductions)
 
   // Select slab table based on age
-  let slabs
-  if (isSuperSenior) slabs = OLD_REGIME_SLABS_SUPER_SENIOR
-  else if (isAbove60) slabs = OLD_REGIME_SLABS_SENIOR
-  else slabs = OLD_REGIME_SLABS_BELOW60
+  const slabs = oldSlabs(rules, data.ageGroup)
 
   const slabTax = applySlabs(taxableIncome, slabs)
 
   // Section 87A rebate — old regime (not for super senior citizens)
   let rebate = 0
-  if (!isSuperSenior && taxableIncome <= REBATE_87A_OLD_INCOME_LIMIT) {
-    rebate = Math.min(slabTax, REBATE_87A_OLD_MAX)
+  if (!isSuperSenior && taxableIncome <= rules.rebateOld.value.incomeLimit) {
+    rebate = Math.min(slabTax, rules.rebateOld.value.max)
   }
 
   const taxAfterRebate = Math.max(0, slabTax - rebate)
-  const sc = calculateSurcharge(taxableIncome, taxAfterRebate, slabs, SURCHARGE_OLD)
+  const sc = calculateSurcharge(taxableIncome, taxAfterRebate, slabs, rules.surchargeOld.value)
 
-  const cess    = Math.round((taxAfterRebate + sc.surcharge) * CESS_RATE)
+  const cess    = Math.round((taxAfterRebate + sc.surcharge) * rules.cess.value)
   const totalTax = taxAfterRebate + sc.surcharge + cess
 
   return {
     grossIncome,
     taxableIncome,
-    standardDeduction: STANDARD_DEDUCTION_OLD,
+    standardDeduction: rules.standardDeductionOld.value,
     professionalTaxDeduction: professionalTax,
     hraExemption,
     deduction80C,

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import StepWrapper from '../StepWrapper'
 import CommonQuestions from '../CommonQuestions'
+import { getYear } from '../../rules/index.js'
 
 const AGE_OPTIONS = [
   {
@@ -22,14 +23,14 @@ const AGE_OPTIONS = [
   },
 ]
 
-const QUESTIONS = [
+const questions = year => [
   {
     q: 'Why does age matter for tax?',
     a: 'Under the old regime, senior and super senior citizens get a higher portion of their income tax-free — ₹3 lakh for 60–79 and ₹5 lakh for 80+, compared to ₹2.5 lakh for everyone else. Under the new regime, age makes no difference at all.',
   },
   {
     q: 'I turn 60 this financial year. Which do I pick?',
-    a: 'If you turn 60 at any point between April 2025 and March 2026, you qualify as a senior citizen for the entire year. Pick "60 to 79 years".',
+    a: `If you turn 60 at any point in ${year.period}, you qualify as a senior citizen for the entire year. Pick "60 to 79 years".`,
   },
   {
     q: 'Does age affect the new regime?',
@@ -133,7 +134,7 @@ export default function S03_AgeGroup({ data, update, goNext, goBack, reset, show
           Continue →
         </button>
 
-        <CommonQuestions questions={QUESTIONS} />
+        <CommonQuestions questions={questions(getYear(data.fy))} />
       </div>
     </StepWrapper>
   )

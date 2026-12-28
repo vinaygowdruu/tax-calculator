@@ -1,6 +1,7 @@
 import ProgressBar from './ProgressBar'
 import TaxPreviewPanel from './TaxPreviewPanel'
 import Quote from './Quote'
+import { getYear } from '../rules/index.js'
 
 export default function StepWrapper({
   children,
@@ -105,7 +106,7 @@ export default function StepWrapper({
       {/* Footer */}
       <footer className="max-w-7xl mx-auto w-full px-4 sm:px-8 pb-4">
         <p className="text-xs text-center text-gray-300">
-          Salaried individuals · FY 2025-26 · No data saved
+          Salaried individuals · {getYear(data.fy).label} · No data saved
         </p>
       </footer>
     </div>

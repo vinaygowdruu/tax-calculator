@@ -4,6 +4,7 @@ import NumberInput from '../NumberInput'
 import FrequencyInput from '../FrequencyInput'
 import CommonQuestions from '../CommonQuestions'
 import ConfusedLink from '../ConfusedLink'
+import { getYear, sectionLabel } from '../../rules/index.js'
 
 const QUESTIONS = [
   {
@@ -32,21 +33,21 @@ const COMPONENTS = [
   {
     key: 'hasHRA',
     label: 'HRA — House Rent Allowance',
-    tag: 'Section 10(13A)',
+    rule: 'hraCityShare',
     emoji: '🏠',
     description: 'A part of your salary meant for rent. Can be partially tax-free if you pay rent.',
   },
   {
     key: 'hasProfTax',
     label: 'Professional Tax',
-    tag: 'Section 16(iii)',
+    rule: 'professionalTaxCap',
     emoji: '🏛️',
     description: 'State govt tax deducted monthly from your salary. Usually ₹200/month (max ₹2,400/year).',
   },
   {
     key: 'hasEmployerNPS',
     label: 'Employer NPS contribution',
-    tag: 'Section 80CCD(2)',
+    rule: 'employerNPSShare',
     emoji: '🏦',
     description: "Your company puts money into your NPS retirement account as part of your pay package.",
   },
@@ -102,7 +103,8 @@ export default function S05_SalaryComponents({ data, update, goNext, goBack, res
         </div>
 
         <div className="space-y-3">
-          {COMPONENTS.map(({ key, label, tag, emoji, description }) => {
+          {COMPONENTS.map(({ key, label, rule, emoji, description }) => {
+            const tag = sectionLabel(getYear(data.fy).rules[rule])
             const checked = data[key]
             return (
               <div key={key} className={`rounded-xl border-2 overflow-hidden transition-all ${checked ? 'border-brand-600' : 'border-gray-200'}`}>

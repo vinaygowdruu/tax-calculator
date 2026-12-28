@@ -3,7 +3,7 @@ import StepWrapper from '../StepWrapper'
 import NumberInput from '../NumberInput'
 import CommonQuestions from '../CommonQuestions'
 import ConfusedLink from '../ConfusedLink'
-import { CAP_80C } from '../../constants'
+import { getYear, sectionLabel } from '../../rules/index.js'
 
 // Items that offer a monthly input option, with their default frequency
 const FREQ_DEFAULTS = {
@@ -20,56 +20,49 @@ const INVESTMENT_ITEMS = [
     label: 'EPF — money deducted from my salary every month',
     emoji: '💼',
     description: "Employee Provident Fund. Your employer deducts ~12% of your basic pay every month. This is your share only — not the employer's. Check your salary slip for 'EPF Deduction' or 'PF Employee'.",
-    tag: '80C',
   },
   {
     key: 'lic',
     label: 'LIC or other life insurance premiums',
     emoji: '🛡️',
     description: "Premiums you personally pay for a term plan, endowment plan, or any life insurance policy. Includes policies for your spouse and children. Does not include health insurance.",
-    tag: '80C',
   },
   {
     key: 'ppf',
     label: 'PPF — Public Provident Fund',
     emoji: '📮',
     description: "A government savings scheme with a 15-year lock-in. You voluntarily deposit money into a PPF account (usually at SBI or post office) and earn ~7–8% tax-free interest.",
-    tag: '80C',
   },
   {
     key: 'elss',
     label: 'ELSS — Tax saving mutual funds (SIP)',
     emoji: '📈',
     description: "Equity Linked Savings Scheme. A type of mutual fund with a 3-year lock-in. If you invest via monthly SIP, enter your SIP amount and select 'Per month'.",
-    tag: '80C',
   },
   {
     key: 'tuition',
     label: "Children's school or college tuition fees",
     emoji: '🎓',
     description: "Tuition fees you paid for up to 2 children in any school, college, or university in India. Only the tuition portion counts — not hostel, bus, or other charges.",
-    tag: '80C',
   },
   {
     key: 'homeLoanPrincipal',
     label: 'Home loan — principal repayment',
     emoji: '🏡',
     description: "The principal portion of your home loan EMI — the part that reduces your loan balance. The interest portion is a separate deduction asked on the next screen.",
-    tag: '80C',
   },
   {
     key: 'nsc',
     label: 'NSC or Post Office time deposit',
     emoji: '📬',
     description: "National Savings Certificate (NSC) or Post Office Fixed Deposits (5-year). Government savings instruments available at the post office.",
-    tag: '80C',
   },
 ]
 
 const QUESTIONS = [
   {
     q: "What is the 80C limit?",
-    a: "₹1,50,000 per year. All items in this section are grouped under Section 80C. No matter how much you invest across all these, the maximum tax benefit is on ₹1,50,000.",
+    a: "₹1,50,000 per year. All items in this list share one limit, commonly called 80C (Section 123 from April 2026). No matter how much you invest across all these, the maximum tax benefit is on ₹1,50,000.",
   },
   {
     q: "EPF — my share or my employer's share?",
@@ -81,7 +74,7 @@ const QUESTIONS = [
   },
   {
     q: "Home loan principal here and interest later — are they different?",
-    a: "Yes, completely different deductions. Principal repayment is under 80C (this section). The interest you pay on your home loan is under Section 24(b), which we'll ask about on the next screen.",
+    a: "Yes, completely different deductions. Principal repayment is under 80C (this section). The interest you pay on your home loan is a separate deduction, which we'll ask about on the next screen.",
   },
   {
     q: "I invest more than ₹1.5 lakh. What happens to the extra?",
@@ -114,6 +107,8 @@ function FreqToggle({ freq, onChange }) {
 }
 
 export default function S09_TaxSavingInvestments({ data, update, goNext, goBack, skipTo, reset, showProgress, progressStep, TOTAL_PROGRESS, step }) {
+  const { rules } = getYear(data.fy)
+  const CAP_80C = rules.cap80C.value
   const [errors, setErrors] = useState({})
   const faqRef = useRef(null)
 
@@ -235,7 +230,7 @@ export default function S09_TaxSavingInvestments({ data, update, goNext, goBack,
 
         {/* 80C Checklist */}
         <div className="space-y-3">
-          {INVESTMENT_ITEMS.map(({ key, label, emoji, description, tag }) => {
+          {INVESTMENT_ITEMS.map(({ key, label, emoji, description }) => {
             const checked = data.has80CItems.includes(key)
             const hasFreqOption = key in FREQ_DEFAULTS
             const freq = frequencies[key] || 'annual'
@@ -263,7 +258,7 @@ export default function S09_TaxSavingInvestments({ data, update, goNext, goBack,
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-base" aria-hidden="true">{emoji}</span>
                       <span className={`text-sm font-semibold ${checked ? 'text-brand-900' : 'text-gray-900'}`}>{label}</span>
-                      <span className="text-xs text-gray-400">{tag}</span>
+                      <span className="text-xs text-gray-400">{sectionLabel(rules.cap80C)}</span>
                     </div>
                     <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{description}</p>
                   </div>
@@ -337,7 +332,7 @@ export default function S09_TaxSavingInvestments({ data, update, goNext, goBack,
           <div>
             <p className="text-sm font-semibold text-gray-800">Do you personally invest in NPS?</p>
             <p className="text-xs text-gray-500 mt-0.5">
-              NPS = National Pension System. A government retirement scheme where you voluntarily invest and get an extra ₹50,000 deduction — separate from and in addition to your 80C limit. Section 80CCD(1B). Old regime only.
+              NPS = National Pension System. A government retirement scheme where you voluntarily invest and get an extra ₹50,000 deduction — separate from and in addition to your 80C limit. {sectionLabel(rules.capOwnNPS)}. Old regime only.
             </p>
           </div>
           <div className="flex gap-3">

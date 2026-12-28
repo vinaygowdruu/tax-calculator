@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { fmt, toNum } from '../../utils'
+import { getYear, sectionLabel } from '../../rules/index.js'
 
 export default function SectionD_Education({ results, data }) {
   const [open, setOpen] = useState(false)
   const { newRegime, oldRegime } = results
+
+  const { rules } = getYear(data.fy)
+  const sec = key => sectionLabel(rules[key])
 
   // Build rows only for items the user actually has
   const rows = []
@@ -19,10 +23,10 @@ export default function SectionD_Education({ results, data }) {
   if (data.hasHRA && toNum(data.hraMonthly) > 0) {
     rows.push({
       what: 'HRA from your company',
-      taxName: 'Part of Salary / Section 10(13A)',
-      treatment: data.paysRent && data.hasHRAInSalary
+      taxName: `Part of salary / ${sec('hraCityShare')}`,
+      treatment: oldRegime.hraExemption > 0
         ? `Partially exempt under old regime. Your exemption: ${fmt(oldRegime.hraExemption)}. Fully taxable under new regime.`
-        : 'Fully taxable in both regimes since you don\'t pay rent.',
+        : 'Fully taxable in both regimes: based on your answers, no rent exemption applies.',
     })
   }
 
@@ -41,7 +45,7 @@ export default function SectionD_Education({ results, data }) {
       what: 'FD interest',
       taxName: 'Income from Other Sources',
       treatment: data.ageGroup === 'senior' || data.ageGroup === 'superSenior'
-        ? `Taxable, but included in 80TTB deduction (savings + FD) up to ₹50,000 under old regime. Fully taxable under new regime.`
+        ? `Taxable, but included in the senior citizens' interest deduction (savings + FD) up to ₹50,000 under old regime. Fully taxable under new regime.`
         : 'Fully taxable in both regimes. No deduction available for FD interest if you\'re below 60.',
     })
   }
@@ -51,17 +55,17 @@ export default function SectionD_Education({ results, data }) {
     const isAbove60 = data.ageGroup === 'senior' || data.ageGroup === 'superSenior'
     rows.push({
       what: 'Savings account interest',
-      taxName: isAbove60 ? 'Income from Other Sources / Section 80TTB' : 'Income from Other Sources / Section 80TTA',
+      taxName: `Income from Other Sources / ${sec(isAbove60 ? 'seniorInterest' : 'savingsInterest')}`,
       treatment: isAbove60
-        ? 'Taxable, but covered under 80TTB (savings + FD combined) up to ₹50,000 under old regime.'
-        : 'Taxable, but deductible up to ₹10,000 under old regime (Section 80TTA). Fully taxable under new regime.',
+        ? 'Taxable, but covered by the senior citizens\' interest deduction (savings + FD combined) up to ₹50,000 under old regime.'
+        : 'Taxable, but deductible up to ₹10,000 under old regime. Fully taxable under new regime.',
     })
   }
 
   // Standard deduction — always
   rows.push({
     what: 'Standard deduction',
-    taxName: 'Section 16(ia)',
+    taxName: sec('standardDeductionNew'),
     treatment: 'Auto-applied. ₹75,000 in new regime, ₹50,000 in old regime. No action needed from you.',
   })
 
@@ -69,8 +73,8 @@ export default function SectionD_Education({ results, data }) {
   if (data.hasProfTax && toNum(data.professionalTax) > 0) {
     rows.push({
       what: 'Professional tax',
-      taxName: 'Section 16(iii)',
-      treatment: 'Old regime only. Deductible up to ₹2,500 per year under Section 16(iii). Not available in the new regime.',
+      taxName: sec('professionalTaxCap'),
+      treatment: 'Old regime only. Deductible up to ₹2,500 per year. Not available in the new regime.',
     })
   }
 
@@ -79,7 +83,7 @@ export default function SectionD_Education({ results, data }) {
     const total80C = data.has80CItems.reduce((s, k) => s + toNum(data.investments80C[k]), 0)
     rows.push({
       what: 'EPF, LIC, PPF, ELSS, and other 80C investments',
-      taxName: 'Section 80C',
+      taxName: sec('cap80C'),
       treatment: `Old regime only. You entered ${fmt(total80C)}. After the ₹1,50,000 cap, ${fmt(oldRegime.deduction80C)} is deducted from your taxable income. Zero deduction under new regime.`,
     })
   }
@@ -88,7 +92,7 @@ export default function SectionD_Education({ results, data }) {
   if (data.hasPersonalNPS && toNum(data.personalNPS) > 0) {
     rows.push({
       what: 'Your personal NPS investment',
-      taxName: 'Section 80CCD(1B)',
+      taxName: sec('capOwnNPS'),
       treatment: `Old regime only. Additional deduction of ${fmt(oldRegime.deductionPersonalNPS)} over and above your 80C limit. Not available under new regime.`,
     })
   }
@@ -97,7 +101,7 @@ export default function SectionD_Education({ results, data }) {
   if (data.hasEmployerNPS && toNum(data.employerNPS) > 0) {
     rows.push({
       what: "Employer's NPS contribution",
-      taxName: 'Section 80CCD(2)',
+      taxName: sec('employerNPSShare'),
       treatment: `Available in both regimes. New regime limit: 14% of basic salary. Old regime: 10% for private employees, 14% for government. Your deduction: ${fmt(newRegime.employerNPSDeduction)} (new), ${fmt(oldRegime.employerNPSDeduction)} (old).`,
     })
   }
@@ -106,7 +110,7 @@ export default function SectionD_Education({ results, data }) {
   if (data.hasSelfInsurance && toNum(data.selfInsurancePremium) > 0) {
     rows.push({
       what: 'Health insurance premium',
-      taxName: 'Section 80D',
+      taxName: sec('healthInsurance'),
       treatment: `Old regime only. Self/family deduction: ${fmt(oldRegime.deduction80DSelf)}${oldRegime.deduction80DParents > 0 ? `, parents: ${fmt(oldRegime.deduction80DParents)}` : ''}. Total: ${fmt(oldRegime.deduction80D)}. Zero deduction under new regime.`,
     })
   }
@@ -115,7 +119,7 @@ export default function SectionD_Education({ results, data }) {
   if (data.hasHomeLoan && data.loanOwnership !== 'other' && toNum(data.homeLoanInterest) > 0) {
     rows.push({
       what: 'Home loan interest',
-      taxName: 'Section 24(b)',
+      taxName: sec('homeLoanInterest'),
       treatment: `Old regime only. Capped at ₹2,00,000 for self-occupied property. Your deduction: ${fmt(oldRegime.deductionHomeLoanInterest)}. Not available under new regime.`,
     })
   }
@@ -123,7 +127,7 @@ export default function SectionD_Education({ results, data }) {
   // 87A rebate
   rows.push({
     what: 'Government tax rebate',
-    taxName: 'Section 87A',
+    taxName: sec('rebateNew'),
     treatment: 'New regime: up to ₹60,000 if taxable income is ₹12,00,000 or below. Old regime: up to ₹12,500 if taxable income is ₹5,00,000 or below (not for super senior citizens).',
   })
 
