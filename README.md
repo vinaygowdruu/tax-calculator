@@ -64,3 +64,7 @@ If two papers disagree, it says so and corrects nothing.
 - **Foreign income:** no credit for tax paid abroad.
 - **Late payment:** no interest or fees.
 - Resident individuals only.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
