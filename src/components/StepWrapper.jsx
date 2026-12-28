@@ -34,7 +34,7 @@ export default function StepWrapper({
               </svg>
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-bold text-gray-900 tracking-tight leading-none">TaxClarity</span>
+              <span className="text-sm font-bold text-gray-900 tracking-tight leading-none">TraceTax</span>
               <span className="text-[10px] text-gray-400 leading-none mt-0.5 hidden sm:block">India Tax Calculator</span>
             </div>
           </button>

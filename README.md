@@ -1,4 +1,4 @@
-# TaxClarity
+# TraceTax
 
 Indian income tax for salaried people and freelancers. It compares the old and new regimes, shows the working behind every rupee, and checks your answers against your papers.
 

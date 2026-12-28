@@ -51,7 +51,7 @@ export default function S01_Landing({ goNext }) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>
-          <span className="text-sm font-bold text-gray-900 tracking-tight">TaxClarity</span>
+          <span className="text-sm font-bold text-gray-900 tracking-tight">TraceTax</span>
         </div>
         <span className="text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-3 py-1">FY 2025-26 and 2026-27</span>
       </header>

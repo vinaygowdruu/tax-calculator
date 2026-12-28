@@ -1,41 +1,17 @@
 import { useState } from 'react'
 import { computeTax } from '../taxEngine'
+import { fmt, slabRows } from '../utils'
 import { getYear, oldSlabs } from '../rules/index.js'
 
-function fmtN(n) {
-  return Number(n).toLocaleString('en-IN')
-}
-
-function fmt(n) {
-  return `₹${fmtN(n)}`
-}
+const num = n => n.toLocaleString('en-IN')
 
 function slabLabel(prevLimit, upTo) {
   if (prevLimit === 0) {
-    return upTo === null ? 'Above ₹0' : `Up to ₹${fmtN(upTo)}`
+    return upTo === null ? 'Above ₹0' : `Up to ₹${num(upTo)}`
   }
   return upTo === null
-    ? `Above ₹${fmtN(prevLimit)}`
-    : `₹${fmtN(prevLimit + 1)} – ₹${fmtN(upTo)}`
-}
-
-function computeSlabRows(taxableIncome, slabs) {
-  const rows = []
-  let prev = 0
-  for (const slab of slabs) {
-    const upper = slab.upTo === null ? Math.max(taxableIncome, prev) : slab.upTo
-    const taxableInBand = Math.max(0, Math.min(taxableIncome, upper) - prev)
-    const tax = Math.round(taxableInBand * slab.rate)
-    rows.push({
-      label: slabLabel(prev, slab.upTo),
-      rate: `${Math.round(slab.rate * 100)}%`,
-      incomeInBand: taxableInBand,
-      tax,
-      active: taxableInBand > 0 && slab.rate > 0,
-    })
-    prev = slab.upTo === null ? upper : slab.upTo
-  }
-  return rows
+    ? `Above ₹${num(prevLimit)}`
+    : `₹${num(prevLimit + 1)} – ₹${num(upTo)}`
 }
 
 function SectionLabel({ letter, text }) {
@@ -103,7 +79,7 @@ export default function TaxPreviewPanel({ data }) {
 
   const activeData = regime === 'new' ? newRegimeData : oldRegimeData
   const slabs = regime === 'new' ? rules.slabsNew.value : oldSlabs(rules, data.ageGroup)
-  const slabRows = computeSuccess ? computeSlabRows(activeData.slabIncome, slabs) : []
+  const rows = computeSuccess ? slabRows(activeData.slabIncome, slabs) : []
 
   const lines = group => (activeData.trace ?? []).filter(l => l.group === group)
   const signed = (amount, plus = true) => `${amount < 0 ? '− ' : plus ? '+ ' : ''}${fmt(Math.abs(amount))}`
@@ -221,15 +197,15 @@ export default function TaxPreviewPanel({ data }) {
                   <p className="text-[10px] font-semibold text-gray-500 uppercase text-right">Tax</p>
                 </div>
                 <div className="divide-y divide-gray-100">
-                  {slabRows.map((row, i) => (
+                  {rows.map((row, i) => (
                     <div
                       key={i}
                       className={`grid grid-cols-4 gap-1 px-2.5 py-1.5 text-[11px]
                         ${row.active ? 'bg-brand-50/60 text-brand-700 font-medium' : 'text-gray-400'}`}
                     >
-                      <span className="truncate">{row.label}</span>
+                      <span className="truncate">{slabLabel(row.from, row.upTo)}</span>
                       <span className="text-center">{row.rate}</span>
-                      <span className="text-right">{fmt(row.incomeInBand)}</span>
+                      <span className="text-right">{fmt(row.inBand)}</span>
                       <span className="text-right">{fmt(row.tax)}</span>
                     </div>
                   ))}

@@ -37,7 +37,7 @@ export default function S14_Results({ results, data, update, setResults, reset, 
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 11h.01M12 11h.01M15 11h.01M4 19h16a2 2 0 002-2V7a2 2 0 00-2-2H4a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
-            <span className="text-sm font-bold text-gray-900 tracking-tight">TaxClarity</span>
+            <span className="text-sm font-bold text-gray-900 tracking-tight">TraceTax</span>
           </button>
           <span className="text-sm font-semibold text-gray-700">Your Tax Result</span>
           <span className="text-xs font-medium text-gray-500 bg-brand-50 text-brand-600 rounded-full px-2.5 py-1 ml-auto">

@@ -1,6 +1,6 @@
 > **Older document.** This describes version 1. See `README.md` for what the app does now.
 
-# TaxClarity — Complete Product Specification
+# TraceTax — Complete Product Specification
 ## Indian Income Tax Calculator FY 2025-26
 
 > **Purpose of this document:** A complete, authoritative spec of the working app.
@@ -48,7 +48,7 @@
 ### `package.json`
 ```json
 {
-  "name": "indian-tax-calculator",
+  "name": "tracetax",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -304,7 +304,7 @@ TaxCalculator/
 ```
 min-h-screen bg-[#FAFAFA] flex flex-col
 ├── sticky top-0 z-10 nav bar (always shown)
-│   ├── Logo (TaxClarity + "India Tax Calculator" subtitle)
+│   ├── Logo (TraceTax + "India Tax Calculator" subtitle)
 │   ├── Back pill button (when canGoBack)
 │   ├── Dot-based ProgressBar (when showProgress)
 │   └── Trust badge "100% Private" (hidden md:flex)
@@ -454,7 +454,7 @@ export default function App() {
    - Inner: `max-w-7xl mx-auto px-4 sm:px-8 py-2.5 flex items-center gap-3`
    - **Logo** (always visible, clickable → `reset()`):
      - `w-8 h-8 bg-indigo-600 rounded-lg` with calculator SVG `w-4 h-4 text-white`
-     - Brand text: "TaxClarity" (`text-sm font-bold text-gray-900 tracking-tight leading-none`)
+     - Brand text: "TraceTax" (`text-sm font-bold text-gray-900 tracking-tight leading-none`)
      - Subtitle: "India Tax Calculator" (`text-[10px] text-gray-400 leading-none mt-0.5 hidden sm:block`)
    - **Back button** (pill style, only when `step > 1`):
      - `flex items-center gap-1 text-xs font-medium text-gray-500 bg-gray-100 hover:bg-gray-200 rounded-full px-3 py-1.5 transition-colors shrink-0`
@@ -747,7 +747,7 @@ Every step (S02-S12) follows these patterns:
 
 **Header:** `w-full max-w-6xl mx-auto px-6 sm:px-10 py-5 flex items-center justify-between`
 - Logo: `w-8 h-8 bg-indigo-600 rounded-lg` with calculator SVG `w-4 h-4 text-white`
-- Brand: `text-sm font-bold text-gray-900 tracking-tight` — "TaxClarity"
+- Brand: `text-sm font-bold text-gray-900 tracking-tight` — "TraceTax"
 - FY badge: `text-xs font-medium text-gray-500 bg-gray-100 rounded-full px-3 py-1` — "FY 2025-26"
 
 **Hero:** `flex-1 w-full max-w-6xl mx-auto px-6 sm:px-10 py-10 lg:py-16`

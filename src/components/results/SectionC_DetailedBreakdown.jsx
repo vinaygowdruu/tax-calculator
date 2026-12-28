@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { fmt } from '../../utils'
+import { fmt, slabRows } from '../../utils'
 import { getYear, oldSlabs, sectionLabel } from '../../rules/index.js'
 
 // ─── Slab helpers ──────────────────────────────────────────────────────────────
@@ -20,27 +20,9 @@ function slabLabel(prev, upTo) {
     : `${fmtL(prev)} – ${fmtL(upTo)}`
 }
 
-function computeSlabRows(taxableIncome, slabs) {
-  const rows = []
-  let prev = 0
-  for (const slab of slabs) {
-    const upper = slab.upTo === null ? Math.max(taxableIncome, prev) : slab.upTo
-    const taxableInBand = Math.max(0, Math.min(taxableIncome, upper) - prev)
-    const tax = Math.round(taxableInBand * slab.rate)
-    rows.push({
-      label: slabLabel(prev, slab.upTo),
-      rate: `${Math.round(slab.rate * 100)}%`,
-      tax,
-      active: taxableInBand > 0 && slab.rate > 0,
-    })
-    prev = slab.upTo === null ? upper : slab.upTo
-  }
-  return rows
-}
-
 // ─── Mini slab table (one regime) ──────────────────────────────────────────────
 
-function SlabTable({ label, slabRows, totalTax, isWinner }) {
+function SlabTable({ label, rows, totalTax, isWinner }) {
   return (
     <div className={`rounded-lg border overflow-hidden flex flex-col ${isWinner ? 'border-brand-200 bg-brand-50/30' : 'border-gray-200 bg-gray-50/50'}`}>
       <div className={`px-2 py-1.5 border-b ${isWinner ? 'border-brand-200 bg-brand-50' : 'border-gray-200 bg-gray-100'}`}>
@@ -50,13 +32,13 @@ function SlabTable({ label, slabRows, totalTax, isWinner }) {
       </div>
       {/* Slab rows */}
       <div className="flex-1 divide-y divide-gray-100">
-        {slabRows.map((row, i) => (
+        {rows.map((row, i) => (
           <div
             key={i}
             className={`flex items-center px-2 py-1 text-xs gap-1
               ${row.active ? 'bg-brand-50/60 text-brand-700 font-medium' : 'text-gray-400'}`}
           >
-            <span className="flex-1 whitespace-nowrap">{row.label}</span>
+            <span className="flex-1 whitespace-nowrap">{slabLabel(row.from, row.upTo)}</span>
             <span className="w-8 text-center shrink-0">{row.rate}</span>
             <span className="w-16 text-right shrink-0">₹{fmtN(row.tax)}</span>
           </div>
@@ -154,8 +136,8 @@ export default function SectionC_DetailedBreakdown({ results, data }) {
             </tbody>
           </table>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-3">
-            <SlabTable label="New regime slabs" slabRows={computeSlabRows(n.slabIncome, rules.slabsNew.value)} totalTax={n.slabTax} isWinner={isNewWinner} />
-            <SlabTable label="Old regime slabs" slabRows={computeSlabRows(o.slabIncome, oldSlabs(rules, data.ageGroup))} totalTax={o.slabTax} isWinner={!isNewWinner} />
+            <SlabTable label="New regime slabs" rows={slabRows(n.slabIncome, rules.slabsNew.value)} totalTax={n.slabTax} isWinner={isNewWinner} />
+            <SlabTable label="Old regime slabs" rows={slabRows(o.slabIncome, oldSlabs(rules, data.ageGroup))} totalTax={o.slabTax} isWinner={!isNewWinner} />
           </div>
         </div>
       )}

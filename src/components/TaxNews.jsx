@@ -35,8 +35,7 @@ export default function TaxNews() {
             localStorage.setItem('taxNews', JSON.stringify(data))
           }
         }
-      } catch (err) {
-        console.log('Live news unavailable; using cached/fallback data:', err.message)
+      } catch {
         // Try to restore from localStorage
         const cached = localStorage.getItem('taxNews')
         if (cached) {
